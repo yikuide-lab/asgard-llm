@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Large model weights & checkpoints (host on HuggingFace Hub or GitHub Releases)
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.gguf
+ckpts/
+tmp/
+
+# Secrets & local configs
+.env
+*.pem
+token.json

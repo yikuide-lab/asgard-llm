@@ -1,0 +1,12 @@
+# Core local verification & continual-learning primitives (CPU or GPU)
+torch>=2.3.0
+numpy>=1.26.0
+transformers>=4.46.0
+peft>=0.13.0
+datasets>=3.0.0
+accelerate>=1.0.0
+safetensors>=0.4.5
+
+# Optional for cloud GPU benchmarks (Colab T4/L4/A100 or Linux CUDA server):
+# vllm>=0.6.0
+# bitsandbytes>=0.44.0

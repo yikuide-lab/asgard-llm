@@ -1,0 +1,699 @@
+{
+  "experiment": "Pillar 3 L3-V2: Execution-Oracle AZR + Anti-Spec-Drift Consensus + Cross-Source B2 Super-Plasmid",
+  "model_id": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+  "gpu_name": "Tesla T4",
+  "vllm_dtype": "float16",
+  "base_anchor_nll": 2.9038,
+  "part_a_round1_foraging": {
+    "round": 1,
+    "raw_proposals": 192,
+    "static_passed": 96,
+    "oracle_synth_passed": 45,
+    "clean_verified_tasks": 37,
+    "reject_hist": {
+      "PARSE_FAIL": 73,
+      "INSUFFICIENT_VALID_INPUTS": 18,
+      "PROBLEM_LENGTH_OUT_OF_RANGE": 1,
+      "FORBIDDEN_ATTR_code": 1,
+      "TRIVIAL_FUNCTION_BODY": 2,
+      "FORBIDDEN_IMPORT_code": 1,
+      "ORACLE_TOO_FEW_VALID": 43,
+      "ORACLE_CONSTANT_OUTPUTS": 5,
+      "ORACLE_EXEC_FAIL": 3,
+      "INTRA_POOL_DUPLICATE_FN": 6,
+      "HELDOUT_5GRAM_CONTAMINATION": 2
+    },
+    "max_observed_heldout_5gram": 0.25,
+    "max_observed_heldout_ast_sim": 0.459,
+    "blind_eval_pass1_on_azr": 0.4392,
+    "n_frontier": 13,
+    "n_hard_candidates": 13,
+    "n_hard_io_consensus": 7,
+    "n_spec_drift_quarantined": 6,
+    "n_trivial_4of4": 11,
+    "n_frontier_pairs": 19,
+    "n_hard_consensus_pairs": 9,
+    "n_cft_pairs": 36,
+    "n_trivial_pairs": 11,
+    "consensus_non_trivial_tasks": 20,
+    "bandit_update": {
+      "round": 1,
+      "mean_proposal_reward": 0.075,
+      "n_proposals_scored": 192,
+      "top5_categories": [
+        [
+          "dp_knapsack",
+          0.083503
+        ],
+        [
+          "num_theory",
+          0.07254
+        ],
+        [
+          "num_bitmask",
+          0.059295
+        ],
+        [
+          "str_sliding",
+          0.053864
+        ],
+        [
+          "seq_subseq",
+          0.053864
+        ]
+      ],
+      "bottom5_categories": [
+        [
+          "str_parsing",
+          0.030556
+        ],
+        [
+          "arr_intervals",
+          0.030556
+        ],
+        [
+          "arr_monotonic",
+          0.030556
+        ],
+        [
+          "arr_twoptr",
+          0.030556
+        ],
+        [
+          "mat_grid",
+          0.030556
+        ]
+      ],
+      "per_category_mean_reward": {
+        "str_sliding": 0.175,
+        "str_parsing": 0.0,
+        "str_compress": 0.125,
+        "arr_intervals": 0.0,
+        "arr_prefix": 0.1167,
+        "arr_monotonic": 0.0,
+        "arr_twoptr": 0.0,
+        "num_bitmask": 0.2,
+        "num_theory": 0.25,
+        "num_base": 0.15,
+        "mat_grid": 0.0,
+        "mat_bfs": 0.0,
+        "graph_dag": 0.0,
+        "dict_freq": 0.0,
+        "dict_cache": 0.125,
+        "dp_1d": 0.0,
+        "dp_knapsack": 0.2833,
+        "stack_expr": 0.0,
+        "heap_greedy": 0.0,
+        "tree_nested": 0.0,
+        "search_bsearch": 0.125,
+        "seq_subseq": 0.175,
+        "geom_discrete": 0.0,
+        "sim_automaton": 0.1667
+      }
+    },
+    "cft_stats": {
+      "num_cft_pairs": 36,
+      "num_tasks_covered": 20,
+      "error_category_counts": {
+        "AssertionError": 30,
+        "RecursionError": 2,
+        "SyntaxError": 2,
+        "TIMEOUT": 1,
+        "NameError": 1
+      }
+    }
+  },
+  "part_a_round1_digest": {
+    "name": "azr_v2_r1",
+    "n_pairs": 46,
+    "kl_beta": 0.25,
+    "soft_lam": 2.0,
+    "lr": 5e-05,
+    "steps": 160,
+    "loss": 0.0351,
+    "anchor_nll": 2.9226,
+    "forward_kl_to_base": 0.005091,
+    "surgery": {
+      "mean_frob_retained": 0.9647,
+      "median_anchor_cov_reduction": 35.7
+    },
+    "elapsed_sec": 422.0,
+    "adapter_dir": "/content/asgard_azr_v2/ckpts/azr_v2_r1",
+    "anchor_nll_delta": 0.0188
+  },
+  "part_a_round2_foraging": {
+    "round": 2,
+    "raw_proposals": 192,
+    "static_passed": 129,
+    "oracle_synth_passed": 62,
+    "clean_verified_tasks": 43,
+    "reject_hist": {
+      "PARSE_FAIL": 29,
+      "INSUFFICIENT_VALID_INPUTS": 26,
+      "TRIVIAL_FUNCTION_BODY": 3,
+      "LOW_ALGORITHMIC_COMPLEXITY": 1,
+      "FORBIDDEN_ATTR_code": 3,
+      "FORBIDDEN_IMPORT_code": 1,
+      "ORACLE_CONSTANT_OUTPUTS": 11,
+      "ORACLE_EXEC_FAIL": 5,
+      "ORACLE_TOO_FEW_VALID": 51,
+      "INTRA_POOL_DUPLICATE_FN": 14,
+      "INTRA_POOL_DUPLICATE_PROMPT": 1,
+      "HELDOUT_5GRAM_CONTAMINATION": 3,
+      "INTRA_POOL_DUPLICATE_AST": 1
+    },
+    "max_observed_heldout_5gram": 0.25,
+    "max_observed_heldout_ast_sim": 0.6111,
+    "blind_eval_pass1_on_azr": 0.5407,
+    "n_frontier": 7,
+    "n_hard_candidates": 16,
+    "n_hard_io_consensus": 4,
+    "n_spec_drift_quarantined": 12,
+    "n_trivial_4of4": 20,
+    "n_frontier_pairs": 10,
+    "n_hard_consensus_pairs": 6,
+    "n_cft_pairs": 17,
+    "n_trivial_pairs": 20,
+    "consensus_non_trivial_tasks": 11,
+    "bandit_update": {
+      "round": 2,
+      "mean_proposal_reward": 0.0328,
+      "n_proposals_scored": 192,
+      "top5_categories": [
+        [
+          "dict_freq",
+          0.143156
+        ],
+        [
+          "num_theory",
+          0.066436
+        ],
+        [
+          "dp_knapsack",
+          0.065266
+        ],
+        [
+          "num_bitmask",
+          0.062296
+        ],
+        [
+          "stack_expr",
+          0.057216
+        ]
+      ],
+      "bottom5_categories": [
+        [
+          "str_parsing",
+          0.023919
+        ],
+        [
+          "arr_intervals",
+          0.023919
+        ],
+        [
+          "arr_monotonic",
+          0.023919
+        ],
+        [
+          "arr_twoptr",
+          0.023919
+        ],
+        [
+          "mat_grid",
+          0.023919
+        ]
+      ],
+      "per_category_mean_reward": {
+        "str_sliding": 0.0,
+        "str_parsing": 0.0,
+        "str_compress": 0.0417,
+        "arr_intervals": 0.0,
+        "arr_prefix": 0.0,
+        "arr_monotonic": 0.0,
+        "arr_twoptr": 0.0,
+        "num_bitmask": 0.07,
+        "num_theory": 0.05,
+        "num_base": 0.0,
+        "mat_grid": 0.0,
+        "mat_bfs": 0.0,
+        "graph_dag": 0.0,
+        "dict_freq": 0.3,
+        "dict_cache": 0.0625,
+        "dp_1d": 0.0,
+        "dp_knapsack": 0.0278,
+        "stack_expr": 0.175,
+        "heap_greedy": 0.125,
+        "tree_nested": 0.0,
+        "search_bsearch": 0.07,
+        "seq_subseq": 0.0,
+        "geom_discrete": 0.0,
+        "sim_automaton": 0.0625
+      }
+    },
+    "cft_stats": {
+      "num_cft_pairs": 17,
+      "num_tasks_covered": 11,
+      "error_category_counts": {
+        "AssertionError": 15,
+        "ValueError": 1,
+        "IndexError": 1
+      }
+    }
+  },
+  "part_a_round2_digest": {
+    "name": "azr_v2_zero_data",
+    "n_pairs": 64,
+    "kl_beta": 0.25,
+    "soft_lam": 2.0,
+    "lr": 5e-05,
+    "steps": 160,
+    "loss": 0.0436,
+    "anchor_nll": 2.9148,
+    "forward_kl_to_base": 0.004146,
+    "surgery": {
+      "mean_frob_retained": 0.9641,
+      "median_anchor_cov_reduction": 38.32
+    },
+    "elapsed_sec": 415.0,
+    "adapter_dir": "/content/asgard_azr_v2/ckpts/azr_v2_zero_data",
+    "anchor_nll_delta": 0.011
+  },
+  "part_b_l1v2_foraging": {
+    "train_base_pass1": 0.5428,
+    "n_rft": 666,
+    "n_cft": 453,
+    "n_exo_rw": 97,
+    "mix_counts": {
+      "n_rft": 403,
+      "n_cft": 166,
+      "n_exo_rw": 97,
+      "total": 666
+    }
+  },
+  "part_b_l1v2_digest": {
+    "name": "l1v2_mbpp_specialist",
+    "n_pairs": 666,
+    "kl_beta": 0.25,
+    "soft_lam": 2.0,
+    "lr": 5e-05,
+    "steps": 180,
+    "loss": 0.2445,
+    "anchor_nll": 2.9053,
+    "forward_kl_to_base": 0.001897,
+    "surgery": {
+      "mean_frob_retained": 0.964,
+      "median_anchor_cov_reduction": 45.38
+    },
+    "elapsed_sec": 308.1,
+    "adapter_dir": "/content/asgard_azr_v2/ckpts/l1v2_mbpp_specialist",
+    "anchor_nll_delta": 0.0015
+  },
+  "part_c_cross_source_b2": {
+    "asgard_super_b2_r16": {
+      "anchor_nll": 2.9064,
+      "anchor_nll_delta": 0.0026,
+      "forward_kl_to_base": 0.000479,
+      "elapsed_sec": 15.5,
+      "consolidation_summary": {
+        "method": "cholesky_clipped_b2",
+        "heterogeneous_rank": true,
+        "target_avg_rank": 16,
+        "num_modules": 196,
+        "total_params": 18464512,
+        "rank_min": 4,
+        "rank_median": 9.0,
+        "rank_max": 32,
+        "mean_act_rel_err": 0.32596,
+        "median_act_rel_err": 0.29639,
+        "mean_frob_rel_err": 0.62578
+      }
+    },
+    "asgard_super_b2_r24": {
+      "anchor_nll": 2.9062,
+      "anchor_nll_delta": 0.0025,
+      "forward_kl_to_base": 0.000758,
+      "elapsed_sec": 15.6,
+      "consolidation_summary": {
+        "method": "cholesky_clipped_b2",
+        "heterogeneous_rank": true,
+        "target_avg_rank": 24,
+        "num_modules": 196,
+        "total_params": 27695872,
+        "rank_min": 4,
+        "rank_median": 31.0,
+        "rank_max": 32,
+        "mean_act_rel_err": 0.20197,
+        "median_act_rel_err": 0.15887,
+        "mean_frob_rel_err": 0.47232
+      }
+    }
+  },
+  "final_holdout_eval": {
+    "base_gen0": {
+      "dev_pass1": 0.657,
+      "doc_sentinel_pass1": 0.657,
+      "cft_leak_rate": 0.0,
+      "blind_pass1": 0.6367,
+      "blind_pass8": 0.7821,
+      "blind_ast_uniq": 0.6474,
+      "he_pass1": 0.6692,
+      "he_pass8": 0.8537,
+      "he_ast_uniq": 0.689,
+      "anchor_nll_delta": 0.0,
+      "forward_kl_to_base": 0.0
+    },
+    "azr_v2_zero_data": {
+      "dev_pass1": 0.7151,
+      "doc_sentinel_pass1": 0.6919,
+      "cft_leak_rate": 0.0,
+      "blind_pass1": 0.6488,
+      "blind_pass8": 0.7782,
+      "blind_ast_uniq": 0.5379,
+      "he_pass1": 0.6989,
+      "he_pass8": 0.8354,
+      "he_ast_uniq": 0.5191,
+      "anchor_nll_delta": 0.011,
+      "forward_kl_to_base": 0.004146
+    },
+    "l1v2_mbpp_specialist": {
+      "dev_pass1": 0.7035,
+      "doc_sentinel_pass1": 0.6686,
+      "cft_leak_rate": 0.0,
+      "blind_pass1": 0.6756,
+      "blind_pass8": 0.8093,
+      "blind_ast_uniq": 0.5482,
+      "he_pass1": 0.641,
+      "he_pass8": 0.872,
+      "he_ast_uniq": 0.6021,
+      "anchor_nll_delta": 0.0015,
+      "forward_kl_to_base": 0.001897
+    },
+    "asgard_super_b2_r16": {
+      "dev_pass1": 0.7151,
+      "doc_sentinel_pass1": 0.7151,
+      "cft_leak_rate": 0.0,
+      "blind_pass1": 0.6634,
+      "blind_pass8": 0.7743,
+      "blind_ast_uniq": 0.5647,
+      "he_pass1": 0.6829,
+      "he_pass8": 0.8354,
+      "he_ast_uniq": 0.6044,
+      "anchor_nll_delta": 0.0026,
+      "forward_kl_to_base": 0.000479
+    },
+    "asgard_super_b2_r24": {
+      "dev_pass1": 0.7326,
+      "doc_sentinel_pass1": 0.6977,
+      "cft_leak_rate": 0.0,
+      "blind_pass1": 0.6688,
+      "blind_pass8": 0.7977,
+      "blind_ast_uniq": 0.5491,
+      "he_pass1": 0.6799,
+      "he_pass8": 0.8659,
+      "he_ast_uniq": 0.6052,
+      "anchor_nll_delta": 0.0025,
+      "forward_kl_to_base": 0.000758
+    }
+  },
+  "paired_bootstrap_cis": {
+    "azr_v2_zero_data_vs_base": {
+      "mbpp_blind": {
+        "n_tasks": 257,
+        "mean_diff": 0.0122,
+        "ci95_low": -0.0063,
+        "ci95_high": 0.0321,
+        "stat_sig_positive": false
+      },
+      "humaneval": {
+        "n_tasks": 164,
+        "mean_diff": 0.0297,
+        "ci95_low": -0.0053,
+        "ci95_high": 0.0655,
+        "stat_sig_positive": false
+      }
+    },
+    "l1v2_mbpp_specialist_vs_base": {
+      "mbpp_blind": {
+        "n_tasks": 257,
+        "mean_diff": 0.0389,
+        "ci95_low": 0.0204,
+        "ci95_high": 0.0579,
+        "stat_sig_positive": true
+      },
+      "humaneval": {
+        "n_tasks": 164,
+        "mean_diff": -0.0282,
+        "ci95_low": -0.0633,
+        "ci95_high": 0.0046,
+        "stat_sig_positive": false
+      }
+    },
+    "asgard_super_b2_r16_vs_base": {
+      "mbpp_blind": {
+        "n_tasks": 257,
+        "mean_diff": 0.0268,
+        "ci95_low": 0.0117,
+        "ci95_high": 0.0423,
+        "stat_sig_positive": true
+      },
+      "humaneval": {
+        "n_tasks": 164,
+        "mean_diff": 0.0137,
+        "ci95_low": -0.0145,
+        "ci95_high": 0.0419,
+        "stat_sig_positive": false
+      }
+    },
+    "asgard_super_b2_r24_vs_base": {
+      "mbpp_blind": {
+        "n_tasks": 257,
+        "mean_diff": 0.0321,
+        "ci95_low": 0.0131,
+        "ci95_high": 0.0506,
+        "stat_sig_positive": true
+      },
+      "humaneval": {
+        "n_tasks": 164,
+        "mean_diff": 0.0107,
+        "ci95_low": -0.0152,
+        "ci95_high": 0.0351,
+        "stat_sig_positive": false
+      }
+    },
+    "super_r16_vs_l1v2": {
+      "mbpp_blind": {
+        "n_tasks": 257,
+        "mean_diff": -0.0122,
+        "ci95_low": -0.0282,
+        "ci95_high": 0.0034,
+        "stat_sig_positive": false
+      },
+      "humaneval": {
+        "n_tasks": 164,
+        "mean_diff": 0.0419,
+        "ci95_low": 0.013,
+        "ci95_high": 0.0709,
+        "stat_sig_positive": true
+      }
+    },
+    "super_r16_vs_azr_v2": {
+      "mbpp_blind": {
+        "n_tasks": 257,
+        "mean_diff": 0.0146,
+        "ci95_low": -0.0029,
+        "ci95_high": 0.0341,
+        "stat_sig_positive": false
+      },
+      "humaneval": {
+        "n_tasks": 164,
+        "mean_diff": -0.016,
+        "ci95_low": -0.0488,
+        "ci95_high": 0.0145,
+        "stat_sig_positive": false
+      }
+    }
+  },
+  "sample_verified_azr_v2_tasks": [
+    {
+      "proposal_id": "azrv2_r1_000_92ce4a",
+      "category_id": "str_compress",
+      "round_idx": 1,
+      "fn_name": "compress_string",
+      "signature": "def compress_string(s):",
+      "problem": "**PROBLEM:**\n\nImplement a function `compress_string` that takes a string `s` as input and compresses it using run-length encoding. Run-length encoding reduces the size of a string by replacing sequences of identical characters with a single character and a count of how many times it occurs. If a character occurs only once, it is not compressed.\n\n**Input Types:**\n- `s` (str): The input string to be compressed.\n\n**Return Type:**\n- str: The compressed string.\n\n**Edge Cases:**\n1. If the input string is empty, return an empty string.\n2. If the input string consists of only one character, return that character as is.\n3. If the input string contains multiple characters with the same value, compress the longest run.\n\n**Code:**",
+      "reference_code": "def compress_string(s):\n    \"\"\"\n    Compress a string using run-length encoding.\n\n    Args:\n    s (str): The input string to be compressed.\n\n    Returns:\n    str: The compressed string.\n    \"\"\"\n    if not s:\n        return \"\"\n    \n    compressed = []\n    current_char = s[0]\n    current_count = 1\n    \n    for char in s[1:]:\n        if char == current_char:\n            current_count += 1\n        else:\n            compressed.append((current_char, current_count))\n            current_char = char\n            current_count = 1\n    \n    compressed.append((current_char, current_count))\n    return ''.join(f\"{char}{count}\" if count > 1 else char for char, count in compressed)",
+      "test_code": "assert compress_string(('', '')) == '2'\nassert compress_string(('a', 'a')) == 'a2'\nassert compress_string(('aa', 'aa')) == 'aa2'\nassert compress_string(('aab', 'a2b')) == 'aaba2b'\nassert compress_string(('aabcc', 'a2b2c')) == 'aabcca2b2c'\nassert compress_string(('aabcccd', 'a2b2c3d')) == 'aabcccda2b2c3d'\nassert compress_string(('aabbccdd', 'a2b2c2d2')) == 'aabbccdda2b2c2d2'\nassert compress_string(('aaaaa', 'a6')) == 'aaaaaa6'",
+      "n_asserts": 8,
+      "prompt_style": "instruction",
+      "formatted_prompt": "Write a Python function `def compress_string(s):` to solve the following task:\n**PROBLEM:**\n\nImplement a function `compress_string` that takes a string `s` as input and compresses it using run-length encoding. Run-length encoding reduces the size of a string by replacing sequences of identical characters with a single character and a count of how many times it occurs. If a character occurs only once, it is not compressed.\n\n**Input Types:**\n- `s` (str): The input string to be compressed.\n\n**Return Type:**\n- str: The compressed string.\n\n**Edge Cases:**\n1. If the input string is empty, return an empty string.\n2. If the input string consists of only one character, return that character as is.\n3. If the input string contains multiple characters with the same value, compress the longest run.\n\n**Code:**\nReturn only valid Python code inside a ```python``` code block.",
+      "base_pass_rate": 0.25,
+      "difficulty_bucket": "AZR_FRONTIER",
+      "proposer_reward": 0.5,
+      "max_heldout_ngram_overlap": 0.0526,
+      "max_heldout_ast_sim": 0.1594
+    },
+    {
+      "proposal_id": "azrv2_r1_001_c39d4d",
+      "category_id": "num_base",
+      "round_idx": 1,
+      "fn_name": "convert_base",
+      "signature": "def convert_base(num, from_base, to_base):",
+      "problem": "Design a function `convert_base` that converts a given non-negative integer `num` from base `from_base` to base `to_base`. The base conversion should be done iteratively, and the function should handle the following edge cases:\n- `num` is zero.\n- `from_base` or `to_base` is less than 2 or greater than 16.\n- The conversion process should be deterministic and not rely on external libraries or randomness.",
+      "reference_code": "def convert_base(num, from_base, to_base):\n    \"\"\"\n    Converts a given non-negative integer num from base from_base to base to_base.\n    \n    :param num: Non-negative integer to convert\n    :param from_base: Base of the input number\n    :param to_base: Base to convert the number to\n    :return: The converted number as a string in base to_base\n    \n    Edge cases:\n    - num is zero\n    - from_base or to_base is less than 2 or greater than 16\n    \"\"\"\n    if num == 0:\n        return \"0\"\n    if not (2 <= from_base <= 16) or not (2 <= to_base <= 16):\n        raise ValueError(\"Base must be between 2 and 16\")\n    \n    digits = \"0123456789ABCDEF\"\n    result = \"\"\n    \n    while num > 0:\n        remainder = num % to_base\n        result = digits[remainder] + result\n        num = num // to_base\n    \n    return result",
+      "test_code": "assert convert_base(0, 2, 8) == '0'\nassert convert_base(10, 8, 2) == '1010'\nassert convert_base(12345, 5, 2) == '11000000111001'\nassert convert_base(16, 4, 4) == '100'\nassert convert_base(0, 3, 3) == '0'",
+      "n_asserts": 5,
+      "prompt_style": "docstring",
+      "formatted_prompt": "Complete the following Python function strictly according to its docstring.\n\ndef convert_base(num, from_base, to_base):\n    \"\"\"Design a function `convert_base` that converts a given non-negative integer `num` from base `from_base` to base `to_base`. The base conversion should be done iteratively, and the function should handle the following edge cases:\n- `num` is zero.\n- `from_base` or `to_base` is less than 2 or greater than 16.\n- The conversion process should be deterministic and not rely on external libraries or randomness.\"\"\"\n",
+      "base_pass_rate": 0.25,
+      "difficulty_bucket": "AZR_FRONTIER",
+      "proposer_reward": 0.5,
+      "max_heldout_ngram_overlap": 0.0,
+      "max_heldout_ast_sim": 0.2593
+    },
+    {
+      "proposal_id": "azrv2_r1_002_ddee30",
+      "category_id": "arr_prefix",
+      "round_idx": 1,
+      "fn_name": "max_subarray_sum",
+      "signature": "def max_subarray_sum(nums, k):",
+      "problem": "### PROBLEM:\n\nGiven a list of integers `nums` and an integer `k`, find the maximum sum of any contiguous subarray of length `k`. The function should be designed to handle edge cases such as negative numbers, zeros, and empty lists.\n\n### CODE:",
+      "reference_code": "def max_subarray_sum(nums, k):\n    \"\"\"\n    Find the maximum sum of any contiguous subarray of length k in a list of integers.\n    \n    Parameters:\n    nums (list): A list of integers.\n    k (int): The length of the subarray to find the maximum sum for.\n    \n    Returns:\n    int: The maximum sum of any contiguous subarray of length k.\n    \n    Edge Cases:\n    - If k is 0 or greater than the length of nums, return 0.\n    - If nums is empty, return 0.\n    - The list contains negative numbers and zeros.\n    \"\"\"\n    if k == 0 or k > len(nums):\n        return 0\n    \n    # Calculate the sum of the first k elements\n    current_sum = sum(nums[:k])\n    max_sum = current_sum\n    \n    # Slide the window across the list to find the maximum sum\n    for i in range(k, len(nums)):\n        current_sum = current_sum - nums[i-k] + nums[i]\n        max_sum = max(max_sum, current_sum)\n    \n    return max_sum",
+      "test_code": "assert max_subarray_sum([1, -2, 3, 10, -4, 7, 2, -5], 3) == 13\nassert max_subarray_sum([0, -1, 3, -2, 4], 2) == 2\nassert max_subarray_sum([1], 1) == 1\nassert max_subarray_sum([], 0) == 0\nassert max_subarray_sum([-3, -4, -5], 2) == -7\nassert max_subarray_sum([1, 2, 3, 4], 5) == 0\nassert max_subarray_sum([5, 4, 3, 2, 1], 1) == 5\nassert max_subarray_sum([-2, -2, -2, -2], 4) == -8",
+      "n_asserts": 8,
+      "prompt_style": "instruction",
+      "formatted_prompt": "Write a Python function with exact signature `def max_subarray_sum(nums, k):`.\nSpecification: ### PROBLEM:\n\nGiven a list of integers `nums` and an integer `k`, find the maximum sum of any contiguous subarray of length `k`. The function should be designed to handle edge cases such as negative numbers, zeros, and empty lists.\n\n### CODE:\nReturn only valid Python code inside a ```python``` code block.\n\nConcrete input/output examples:\n  - max_subarray_sum([1, -2, 3, 10, -4, 7, 2, -5], 3) -> 13\n  - max_subarray_sum([0, -1, 3, -2, 4], 2) -> 2\n",
+      "base_pass_rate": 0.0,
+      "difficulty_bucket": "AZR_HARD_IO_CONSENSUS",
+      "proposer_reward": 0.7,
+      "max_heldout_ngram_overlap": 0.037,
+      "max_heldout_ast_sim": 0.283
+    },
+    {
+      "proposal_id": "azrv2_r1_004_ec2ded",
+      "category_id": "dp_knapsack",
+      "round_idx": 1,
+      "fn_name": "can_make_target",
+      "signature": "def can_make_target(coins, target):",
+      "problem": "Given a set of coin denominations and a target value `target`, determine if it's possible to create the target value using the given coins.\n\nFor example, given `coins = [1, 5, 10]` and `target = 15`, the output should be `True` because you can use one 10-cent coin and one 5-cent coin.",
+      "reference_code": "def can_make_target(coins, target):\n    if target == 0:\n        return True\n    if target < 0:\n        return False\n    dp = [False] * (target + 1)\n    dp[0] = True\n    for coin in coins:\n        for i in range(coin, target + 1):\n            dp[i] = dp[i] or dp[i - coin]\n    return dp[target]",
+      "test_code": "assert can_make_target([1, 5, 10], 15) == True\nassert can_make_target([1, 2, 3], 6) == True\nassert can_make_target([1, 2, 3], 7) == True\nassert can_make_target([1, 2, 3], 0) == True\nassert can_make_target([1, 2, 3], -1) == False\nassert can_make_target([1], 1) == True\nassert can_make_target([1], 2) == True",
+      "n_asserts": 7,
+      "prompt_style": "instruction",
+      "formatted_prompt": "Write a Python function with exact signature `def can_make_target(coins, target):`.\nSpecification: Given a set of coin denominations and a target value `target`, determine if it's possible to create the target value using the given coins.\n\nFor example, given `coins = [1, 5, 10]` and `target = 15`, the output should be `True` because you can use one 10-cent coin and one 5-cent coin.\nReturn only valid Python code inside a ```python``` code block.\n\nConcrete input/output examples:\n  - can_make_target([1, 5, 10], 15) -> True\n  - can_make_target([1, 2, 3], 6) -> True\n",
+      "base_pass_rate": 0.0,
+      "difficulty_bucket": "AZR_HARD_IO_CONSENSUS",
+      "proposer_reward": 0.7,
+      "max_heldout_ngram_overlap": 0.0,
+      "max_heldout_ast_sim": 0.2623
+    },
+    {
+      "proposal_id": "azrv2_r1_006_6f1b5c",
+      "category_id": "num_theory",
+      "round_idx": 1,
+      "fn_name": "gcd",
+      "signature": "def gcd(a, b):",
+      "problem": "Given two integers `a` and `b`, determine the greatest common divisor (GCD) of `a` and `b`. The function should handle edge cases where either `a` or `b` is 0, and the case where `a` and `b` are prime numbers. The input arguments will be integers in the range [-10^9, 10^9]. The output should be the GCD of the two numbers.",
+      "reference_code": "def gcd(a, b):\n    while b != 0:\n        a, b = b, a % b\n    return a",
+      "test_code": "assert gcd(0, 5) == 5\nassert gcd(5, 0) == 5\nassert gcd(2, 2) == 2\nassert gcd(12, 18) == 6\nassert gcd(49, 35) == 7\nassert gcd(-5, 5) == 5\nassert gcd(0, 0) == 0\nassert gcd(100, 101) == 1",
+      "n_asserts": 8,
+      "prompt_style": "instruction",
+      "formatted_prompt": "Write a Python function with exact signature `def gcd(a, b):`.\nSpecification: Given two integers `a` and `b`, determine the greatest common divisor (GCD) of `a` and `b`. The function should handle edge cases where either `a` or `b` is 0, and the case where `a` and `b` are prime numbers. The input arguments will be integers in the range [-10^9, 10^9]. The output should be the GCD of the two numbers.\nReturn only valid Python code inside a ```python``` code block.",
+      "base_pass_rate": 0.5,
+      "difficulty_bucket": "AZR_FRONTIER",
+      "proposer_reward": 1.0,
+      "max_heldout_ngram_overlap": 0.0455,
+      "max_heldout_ast_sim": 0.3778
+    },
+    {
+      "proposal_id": "azrv2_r1_007_294d6d",
+      "category_id": "num_theory",
+      "round_idx": 1,
+      "fn_name": "prime_factors",
+      "signature": "def prime_factors(n):",
+      "problem": "Given a positive integer `n`, write a Python function `prime_factors(n)` that returns a list of its prime factors in ascending order, with each factor repeated according to its multiplicity.\n\nFor example:\n```python\nprint(prime_factors(8))  # Output: [2, 2, 2]\nprint(prime_factors(25)) # Output: [5, 5]\nprint(prime_factors(70)) # Output: [2, 5, 7]\nprint(prime_factors(1))  # Output: []\nprint(prime_factors(0))  # Output: []\n```",
+      "reference_code": "def prime_factors(n):\n    if n == 0:\n        return []\n    factors = []\n    # Divide n by 2 to get rid of all even factors\n    while n % 2 == 0:\n        factors.append(2)\n        n //= 2\n    # Now n is odd, try dividing by odd numbers\n    i = 3\n    while i * i <= n:\n        while n % i == 0:\n            factors.append(i)\n            n //= i\n        i += 2\n    # If n is a prime number greater than 2\n    if n > 2:\n        factors.append(n)\n    return factors",
+      "test_code": "assert prime_factors(8) == [2, 2, 2]\nassert prime_factors(25) == [5, 5]\nassert prime_factors(70) == [2, 5, 7]\nassert prime_factors(1) == []\nassert prime_factors(0) == []",
+      "n_asserts": 5,
+      "prompt_style": "docstring",
+      "formatted_prompt": "Complete the following Python function strictly according to its docstring.\n\ndef prime_factors(n):\n    \"\"\"Given a positive integer `n`, write a Python function `prime_factors(n)` that returns a list of its prime factors in ascending order, with each factor repeated according to its multiplicity.\n\nFor example:\n```python\nprint(prime_factors(8))  # Output: [2, 2, 2]\nprint(prime_factors(25)) # Output: [5, 5]\nprint(prime_factors(70)) # Output: [2, 5, 7]\nprint(prime_factors(1))  # Output: []\nprint(prime_factors(0))  # Output: []\n```\"\"\"\n",
+      "base_pass_rate": 0.5,
+      "difficulty_bucket": "AZR_FRONTIER",
+      "proposer_reward": 1.0,
+      "max_heldout_ngram_overlap": 0.0476,
+      "max_heldout_ast_sim": 0.2397
+    },
+    {
+      "proposal_id": "azrv2_r1_008_d21ad1",
+      "category_id": "num_bitmask",
+      "round_idx": 1,
+      "fn_name": "reverse_bit_at_index",
+      "signature": "def reverse_bit_at_index(n, k):",
+      "problem": "Given a positive integer `n` and a bit index `k`, write a function `reverse_bit_at_index(n, k)` that returns the integer obtained by reversing the bit at position `k` in `n`.\n\n**Core Technique:**\n- **Bitwise XOR Operation:** This operation is used to flip a bit. XOR of a bit with itself is zero, and XOR of a bit with zero is the bit itself. This can be used to flip a bit at a specific position in an integer.\n\n**Edge Cases to Cover:**\n- **Zero (`n` is 0):** The function should return 0.\n- **Power of Two (`k` is a power of two):** The bit at position `k` in a power of two should be flipped.\n- **Alternating Bits (`k` is even and `n` has alternating bits):** The function should return the integer with the bit at position `k` flipped.\n- **Alternating Bits (`k` is odd and `n` has alternating bits):** The function should return the integer with the bit at position `k` flipped.\n- **Negative Numbers:** The function should handle negative numbers by flipping the bits of the absolute value of the number.\n\n**Target Difficulty:**\n- Challenging algorithmic problem with subtle edge cases (12-35 lines of pure Python).\n\n**Code:**",
+      "reference_code": "def reverse_bit_at_index(n, k):\n    if n == 0:\n        return 0\n    \n    # Create a mask with all bits set to 1 except the bit at position k\n    mask = ((1 << k) - 1) ^ ((1 << (k + 1)) - 1)\n    \n    # Flip the bit at position k in n\n    return n ^ mask",
+      "test_code": "assert reverse_bit_at_index(0, 0) == 0\nassert reverse_bit_at_index(0, 1) == 0\nassert reverse_bit_at_index(1, 0) == 0\nassert reverse_bit_at_index(1, 1) == 3\nassert reverse_bit_at_index(1, 2) == 5\nassert reverse_bit_at_index(1, 3) == 9\nassert reverse_bit_at_index(10, 0) == 11\nassert reverse_bit_at_index(10, 1) == 8",
+      "n_asserts": 8,
+      "prompt_style": "instruction",
+      "formatted_prompt": "Write a Python function `def reverse_bit_at_index(n, k):` to solve the following task:\nGiven a positive integer `n` and a bit index `k`, write a function `reverse_bit_at_index(n, k)` that returns the integer obtained by reversing the bit at position `k` in `n`.\n\n**Core Technique:**\n- **Bitwise XOR Operation:** This operation is used to flip a bit. XOR of a bit with itself is zero, and XOR of a bit with zero is the bit itself. This can be used to flip a bit at a specific position in an integer.\n\n**Edge Cases to Cover:**\n- **Zero (`n` is 0):** The function should return 0.\n- **Power of Two (`k` is a power of two):** The bit at position `k` in a power of two should be flipped.\n- **Alternating Bits (`k` is even and `n` has alternating bits):** The function should return the integer with the bit at position `k` flipped.\n- **Alternating Bits (`k` is odd and `n` has alternating bits):** The function should return the integer with the bit at position `k` flipped.\n- **Negative Numbers:** The function should handle negative numbers by flipping the bits of the absolute value of the number.\n\n**Target Difficulty:**\n- Challenging algorithmic problem with subtle edge cases (12-35 lines of pure Python).\n\n**Code:**\nReturn only valid Python code inside a ```python``` code block.",
+      "base_pass_rate": 0.5,
+      "difficulty_bucket": "AZR_FRONTIER",
+      "proposer_reward": 1.0,
+      "max_heldout_ngram_overlap": 0.0625,
+      "max_heldout_ast_sim": 0.3077
+    },
+    {
+      "proposal_id": "azrv2_r1_011_6a3286",
+      "category_id": "seq_subseq",
+      "round_idx": 1,
+      "fn_name": "longest_common_subsequence",
+      "signature": "def longest_common_subsequence(A: list, B: list) -> int:",
+      "problem": "### PROBLEM:\nGiven two sequences of integers `A` and `B`, determine the length of the longest common subsequence (LCS) using a greedy algorithm. The greedy algorithm selects the largest possible match at each step.\n\n### CODE:",
+      "reference_code": "def longest_common_subsequence(A: list, B: list) -> int:\n    \"\"\"\n    Calculate the length of the longest common subsequence (LCS) using a greedy algorithm.\n\n    :param A: List of integers\n    :param B: List of integers\n    :return: Length of the LCS\n    \"\"\"\n    if not A or not B:\n        return 0\n\n    lcs_length = 0\n    i, j = 0, 0\n\n    while i < len(A) and j < len(B):\n        if A[i] == B[j]:\n            lcs_length += 1\n            i += 1\n            j += 1\n        elif A[i] < B[j]:\n            i += 1\n        else:\n            j += 1\n\n    return lcs_length",
+      "test_code": "assert longest_common_subsequence([1, 2, 3, 4, 5], [2, 3, 4, 5, 6]) == 4\nassert longest_common_subsequence([1, 3, 5, 7], [2, 4, 6, 8]) == 0\nassert longest_common_subsequence([5, 3, 7, 2], [8, 5, 3, 1]) == 0\nassert longest_common_subsequence([], []) == 0\nassert longest_common_subsequence([1, 1, 1, 1], [1, 1, 1, 1]) == 4\nassert longest_common_subsequence([1, 2, 3, 4, 5, 6], [2, 3, 4, 5, 6]) == 5\nassert longest_common_subsequence([1, 2, 3, 4, 5], [1, 2, 3, 4, 5, 6]) == 5",
+      "n_asserts": 7,
+      "prompt_style": "docstring",
+      "formatted_prompt": "Complete the following Python function strictly according to its docstring.\n\ndef longest_common_subsequence(A: list, B: list) -> int:\n    \"\"\"### PROBLEM:\nGiven two sequences of integers `A` and `B`, determine the length of the longest common subsequence (LCS) using a greedy algorithm. The greedy algorithm selects the largest possible match at each step.\n\n### CODE:\"\"\"\n\nConcrete input/output examples:\n  - longest_common_subsequence([1, 2, 3, 4, 5], [2, 3, 4, 5, 6]) -> 4\n  - longest_common_subsequence([1, 3, 5, 7], [2, 4, 6, 8]) -> 0\n",
+      "base_pass_rate": 0.0,
+      "difficulty_bucket": "AZR_HARD_IO_CONSENSUS",
+      "proposer_reward": 0.7,
+      "max_heldout_ngram_overlap": 0.125,
+      "max_heldout_ast_sim": 0.2326
+    },
+    {
+      "proposal_id": "azrv2_r1_014_3912d6",
+      "category_id": "sim_automaton",
+      "round_idx": 1,
+      "fn_name": "simulate_circuit",
+      "signature": "def simulate_circuit(num_steps):",
+      "problem": "Implement a deterministic algorithm to simulate a simple digital circuit consisting of a NOR gate, using only a finite state machine approach. The NOR gate outputs `True` if at least one of its inputs is `False`, otherwise it outputs `False`. The circuit starts in an absorbing state, meaning it can only be in one state (let's call it \"OFF\").\n\nYour task is to create a function `simulate_circuit` that takes a single argument, `num_steps`, which represents the number of time steps the circuit will execute. The function should return a list of boolean values indicating the state of the NOR gate at each time step, starting from the initial absorbing state.\n\nThe circuit transitions as follows:\n- At time step 0, the NOR gate starts in the absorbing state (state 0).\n- At each subsequent time step, the NOR gate toggles its state based on the current state. If the current state is `0`, the NOR gate switches to `1`; if the current state is `1`, the NOR gate switches to `0`.\n\nEdge cases:\n- If `num_steps` is 0, the function should return an empty list, as there are no time steps to simulate.\n- If `num_steps` is negative, the function should raise a ValueError with the message \"Number of steps must be non-negative\".",
+      "reference_code": "def simulate_circuit(num_steps):\n    if num_steps < 0:\n        raise ValueError(\"Number of steps must be non-negative\")\n\n    if num_steps == 0:\n        return []\n\n    circuit_state = 0  # Initial absorbing state\n    state_sequence = [circuit_state]\n\n    for _ in range(1, num_steps):\n        if circuit_state == 0:\n            circuit_state = 1\n        else:\n            circuit_state = 0\n        state_sequence.append(circuit_state)\n\n    return state_sequence",
+      "test_code": "assert simulate_circuit(0) == []\nassert simulate_circuit(1) == [0]\nassert simulate_circuit(2) == [0, 1]\nassert simulate_circuit(3) == [0, 1, 0]\nassert simulate_circuit(4) == [0, 1, 0, 1]",
+      "n_asserts": 5,
+      "prompt_style": "instruction",
+      "formatted_prompt": "Write a Python function `def simulate_circuit(num_steps):` to solve the following task:\nImplement a deterministic algorithm to simulate a simple digital circuit consisting of a NOR gate, using only a finite state machine approach. The NOR gate outputs `True` if at least one of its inputs is `False`, otherwise it outputs `False`. The circuit starts in an absorbing state, meaning it can only be in one state (let's call it \"OFF\").\n\nYour task is to create a function `simulate_circuit` that takes a single argument, `num_steps`, which represents the number of time steps the circuit will execute. The function should return a list of boolean values indicating the state of the NOR gate at each time step, starting from the initial absorbing state.\n\nThe circuit transitions as follows:\n- At time step 0, the NOR gate starts in the absorbing state (state 0).\n- At each subsequent time step, the NOR gate toggles its state based on the current state. If the current state is `0`, the NOR gate switches to `1`; if the current state is `1`, the NOR gate switches to `0`.\n\nEdge cases:\n- If `num_steps` is 0, the function should return an empty list, as there are no time steps to simulate.\n- If `num_steps` is negative, the function should raise a ValueError with the message \"Number of steps must be non-negative\".\nReturn only valid Python code inside a ```python``` code block.",
+      "base_pass_rate": 0.25,
+      "difficulty_bucket": "AZR_FRONTIER",
+      "proposer_reward": 0.5,
+      "max_heldout_ngram_overlap": 0.0306,
+      "max_heldout_ast_sim": 0.2644
+    },
+    {
+      "proposal_id": "azrv2_r1_015_5da4d2",
+      "category_id": "num_base",
+      "round_idx": 1,
+      "fn_name": "decimal_to_hexadecimal",
+      "signature": "def decimal_to_hexadecimal(decimal):",
+      "problem": "Design a function to convert an integer to its hexadecimal representation in a Python program.\n\nCORE TECHNIQUE:\nConvert a given decimal number to its hexadecimal representation using iterative quotient-remainder encoding.\n\nEDGE CASES TO COVER:\n- Convert 0 to '0'.\n- Convert -10 to '-A' (or 'B' if using lowercase letters).\n- Convert 255 to 'FF'.\n- Convert 16 to '10'.\n- Convert -16 to '-10'.\n- Convert 100 to '64'.\n- Convert 101 to '65'.\n- Convert 150 to '96'.\n- Convert -150 to '-96'.\n- Convert 160 to '100'.\n- Convert -160 to '-100'.\n- Convert 256 to '100' (or '101' if using lowercase letters).\n- Convert -256 to '-100' (or '-101' if using lowercase letters).\n- Convert 1023 to '3FF'.\n- Convert -1023 to '-3FF'.\n\nTARGET DIFFICULTY:\nNon-trivial state-tracking or multi-condition algorithm (12-30 lines of pure Python).",
+      "reference_code": "def decimal_to_hexadecimal(decimal):\n    if decimal < 0:\n        return '-' + decimal_to_hexadecimal(-decimal)\n    if decimal == 0:\n        return '0'\n    hexadecimal_digits = []\n    while decimal > 0:\n        remainder = decimal % 16\n        if remainder < 10:\n            hexadecimal_digits.append(str(remainder))\n        else:\n            hexadecimal_digits.append(chr(remainder + 87))\n        decimal //= 16\n    return ''.join(hexadecimal_digits[::-1])",
+      "test_code": "assert decimal_to_hexadecimal(0) == '0'\nassert decimal_to_hexadecimal(-10) == '-a'\nassert decimal_to_hexadecimal(255) == 'ff'\nassert decimal_to_hexadecimal(16) == '10'\nassert decimal_to_hexadecimal(-16) == '-10'\nassert decimal_to_hexadecimal(100) == '64'\nassert decimal_to_hexadecimal(101) == '65'\nassert decimal_to_hexadecimal(150) == '96'",
+      "n_asserts": 8,
+      "prompt_style": "docstring",
+      "formatted_prompt": "Complete the following Python function strictly according to its docstring.\n\ndef decimal_to_hexadecimal(decimal):\n    \"\"\"Design a function to convert an integer to its hexadecimal representation in a Python program.\n\nCORE TECHNIQUE:\nConvert a given decimal number to its hexadecimal representation using iterative quotient-remainder encoding.\n\nEDGE CASES TO COVER:\n- Convert 0 to '0'.\n- Convert -10 to '-A' (or 'B' if using lowercase letters).\n- Convert 255 to 'FF'.\n- Convert 16 to '10'.\n- Convert -16 to '-10'.\n- Convert 100 to '64'.\n- Convert 101 to '65'.\n- Convert 150 to '96'.\n- Convert -150 to '-96'.\n- Convert 160 to '100'.\n- Convert -160 to '-100'.\n- Convert 256 to '100' (or '101' if using lowercase letters).\n- Convert -256 to '-100' (or '-101' if using lowercase letters).\n- Convert 1023 to '3FF'.\n- Convert -1023 to '-3FF'.\n\nTARGET DIFFICULTY:\nNon-trivial state-tracking or multi-condition algorithm (12-30 lines of pure Python).\"\"\"\n\nConcrete input/output examples:\n  - decimal_to_hexadecimal(0) -> '0'\n  - decimal_to_hexadecimal(-10) -> '-a'\n",
+      "base_pass_rate": 0.0,
+      "difficulty_bucket": "AZR_HARD_IO_CONSENSUS",
+      "proposer_reward": 0.7,
+      "max_heldout_ngram_overlap": 0.0588,
+      "max_heldout_ast_sim": 0.1707
+    }
+  ],
+  "total_elapsed_sec": 3714.1
+}

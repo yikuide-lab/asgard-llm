@@ -1,0 +1,320 @@
+{
+  "overall_pass": true,
+  "elapsed_sec": 11.31,
+  "syntax": {
+    "checked_files": 27,
+    "failed_files": 0,
+    "errors": [],
+    "pass": true
+  },
+  "self_checks": [
+    {
+      "name": "Gate 0: MVK Sandbox & Anti-Leakage",
+      "cmd": "mvk_gate1/mvk_self_boost.py --self-check",
+      "exit_code": 0,
+      "elapsed_sec": 3.04,
+      "pass": true,
+      "tail": [
+        "[Gate 0 PASS] Sandbox isolation, AST dedup, unbiased pass@k & atomic resume state verified."
+      ]
+    },
+    {
+      "name": "Gate 0: E2E 6-Stage State Machine",
+      "cmd": "src/asgard_e2e_test.py",
+      "exit_code": 0,
+      "elapsed_sec": 2.31,
+      "pass": true,
+      "tail": [
+        "[asgard_e2e_test PASS] All 6 stages + post-hoc cascade rollback verified."
+      ]
+    },
+    {
+      "name": "Gate 0/2B: ChunkedVIB Gradient Exactness",
+      "cmd": "src/asgard_vib_chunked.py",
+      "exit_code": 0,
+      "elapsed_sec": 0.9,
+      "pass": true,
+      "tail": [
+        "[asgard_vib_chunked PASS | dense] |dLoss|=4.77e-07 | |dGrad_h|=4.42e-09 | |dGrad_W|=1.49e-08",
+        "[asgard_vib_chunked PASS | sparse_topk] |dLoss|=0.00e+00 | |dGrad_h|=4.83e-09 | |dGrad_W|=1.49e-08"
+      ]
+    },
+    {
+      "name": "Gate 2B: Soft Null-Space & Q-INT4 Anti-Resurrection",
+      "cmd": "src/asgard_purify_2b.py",
+      "exit_code": 0,
+      "elapsed_sec": 0.92,
+      "pass": true,
+      "tail": [
+        "[Gate 2B Low-Rank Unit Test PASS] woodbury_err<1e-6 | hard_anc_red=30.6x | soft_anc_red=168.1x (retained=0.941) | INT4_sub_half=94.4% | naive_INT4_leak=0.2053 -> A1_aware=0.000042 (4906x reduction, overhead=1.56%)"
+      ]
+    },
+    {
+      "name": "Gate 2C: Foraging, CFT, PoisonedFL & SHA-256 Lineage",
+      "cmd": "src/asgard_digest_2c.py",
+      "exit_code": 0,
+      "elapsed_sec": 0.84,
+      "pass": true,
+      "tail": [
+        "}",
+        "[Gate 2C Local Defense & Primitives Audit PASS]"
+      ]
+    },
+    {
+      "name": "Gate 2D: B2 Cholesky-Clipped Consolidation",
+      "cmd": "src/asgard_consolidate_2d.py",
+      "exit_code": 0,
+      "elapsed_sec": 0.85,
+      "pass": true,
+      "tail": [
+        "}",
+        "[Gate 2D Local Synthetic B2 Consolidation Audit PASS]"
+      ]
+    },
+    {
+      "name": "Pillar 3 L1-V2: Meta-Evolution & Docstring Sentinel",
+      "cmd": "src/asgard_meta_evolve_p3.py",
+      "exit_code": 0,
+      "elapsed_sec": 0.03,
+      "pass": true,
+      "tail": [
+        "}",
+        "[Pillar 3 L1 Meta-Evolution Local Audit PASS]"
+      ]
+    },
+    {
+      "name": "Pillar 3 L3-V2: Execution-Oracle AZR & Anti-Contam",
+      "cmd": "src/asgard_azr_forage_p3.py",
+      "exit_code": 0,
+      "elapsed_sec": 2.11,
+      "pass": true,
+      "tail": [
+        "[Gate L3-0 + L3-V2 PASS] AZR self-check passed (clean_ngram=0.0, clean_ast=0.1091, oracle_io=6, top_cat=('str_sliding', 0.096528))"
+      ]
+    },
+    {
+      "name": "Gate 2E: Symbolic Math-AZR & GSM8K Grader",
+      "cmd": "src/asgard_math_azr.py",
+      "exit_code": 0,
+      "elapsed_sec": 0.05,
+      "pass": true,
+      "tail": [
+        "[Gate CD-0 PASS] Math-AZR symbolic oracle & grader self-check passed (oracle_ans=25)"
+      ]
+    },
+    {
+      "name": "Gate 2F: Zero-Data Symbolic Logic-AZR & B1-ZeroLag Router",
+      "cmd": "src/asgard_logic_azr.py",
+      "exit_code": 0,
+      "elapsed_sec": 0.17,
+      "pass": true,
+      "tail": [
+        "[Gate 2F-0 PASS] Logic-AZR 4/4 symbolic oracle ({'logic_bool': 'False', 'logic_truth_liar': 'No', 'logic_navigate': 'Yes', 'logic_swap_track': '(B)'}), BBH grader, anti-contam (blocked=1.0), Logic-CFT & B1-ZeroLag router ({'num_domains': 4, 'max_inter_centroid_cos': 0.0425, 'mean_inter_centroid_cos': -0.0031}) verified."
+      ]
+    }
+  ],
+  "empirical_artifacts": {
+    "total_expected": 12,
+    "verified_valid": 12,
+    "pass": true,
+    "artifacts": [
+      {
+        "path": "runs/gate2a/gate2a_empirical_results.json",
+        "exists": true,
+        "valid_json": true,
+        "bytes": 90584,
+        "sha256": "c36a9109d7a52f932eb42b142abd7906141e3c67afdc1685556c118e1bb5b8e1",
+        "top_keys_preview": [
+          "exp1_trajectories",
+          "exp2_lora_spectra",
+          "exp3_hidden_adapter",
+          "exp3_live_qwen25",
+          "exp4_cusum_mc",
+          "total_elapsed_sec"
+        ]
+      },
+      {
+        "path": "runs/gate2a/exp3_live_results.json",
+        "exists": true,
+        "valid_json": true,
+        "bytes": 37510,
+        "sha256": "bf5468568cfeea30d06a35c9baf6471d2dfb958b2ba4670b23d6d8c80e2f24de",
+        "top_keys_preview": [
+          "arch_path",
+          "dtype",
+          "elapsed_sec",
+          "exp3a_base_hidden",
+          "exp3b_live_step_probes",
+          "gpu_name",
+          "model_id",
+          "n_layers"
+        ]
+      },
+      {
+        "path": "runs/gate2b/gate2b_results.json",
+        "exists": true,
+        "valid_json": true,
+        "bytes": 6699,
+        "sha256": "899a4f727fc6d7c7059ce0df05c98998b153fc973b1b77907270e50f23392d0b",
+        "top_keys_preview": [
+          "exp2b1_nullspace_pareto",
+          "exp2b3_real_qint4",
+          "exp2b4_chunked_vib_vram"
+        ]
+      },
+      {
+        "path": "runs/gate2c/gate2c_results.json",
+        "exists": true,
+        "valid_json": true,
+        "bytes": 14693,
+        "sha256": "f48a17a87104c00757b0ddf519e398cff8b05b464174ccae0d3ac2f0f985160d",
+        "top_keys_preview": [
+          "base_anchor_nll",
+          "base_code_nll",
+          "defense_audit_poisonedfl_and_lineage",
+          "dtype",
+          "gpu_name",
+          "max_opt_steps",
+          "model_id",
+          "off_policy_nll_gap"
+        ]
+      },
+      {
+        "path": "runs/gate2d/gate2d_results_clean.json",
+        "exists": true,
+        "valid_json": true,
+        "bytes": 32590,
+        "sha256": "dcaa41a87c65b8c0f71b5ad2098a4358751b7e6fcdc33dd06a82bb121bde4dc9",
+        "top_keys_preview": [
+          "base_anchor_nll",
+          "dtype",
+          "exp2d1_epigenetic_b1_nll",
+          "exp2d1b_epigenetic_b1_verifier",
+          "exp2d2_chromatin_b2",
+          "exp2d3_vllm_sandbox_eval",
+          "gpu_name",
+          "model_id"
+        ]
+      },
+      {
+        "path": "runs/pillar3_l1/pillar3_l1_results.json",
+        "exists": true,
+        "valid_json": true,
+        "bytes": 18038,
+        "sha256": "1768738de9dcc05e6f47605e994f76a94d333abf1b6f9c05694cdb550b9426a0",
+        "top_keys_preview": [
+          "base_anchor_nll",
+          "blind_holdout_verification",
+          "champion_dev_record",
+          "dtype",
+          "final_policy_probs",
+          "foraging_stats",
+          "gpu_name",
+          "meta_evolution_rounds"
+        ]
+      },
+      {
+        "path": "runs/pillar3_l1_v2/pillar3_l1_v2_results.json",
+        "exists": true,
+        "valid_json": true,
+        "bytes": 24551,
+        "sha256": "e845e1ccafa4383aede1d8b08d1fba3396f51ea1f595046732c6f1330b6839a4",
+        "top_keys_preview": [
+          "b2_consolidation_summaries",
+          "base_anchor_nll",
+          "blind_holdout_verification",
+          "champion_dev_record",
+          "dtype",
+          "final_policy_probs",
+          "gpu_name",
+          "meta_evolution_rounds"
+        ]
+      },
+      {
+        "path": "runs/pillar3_l3_azr/pillar3_l3_azr_results.json",
+        "exists": true,
+        "valid_json": true,
+        "bytes": 32641,
+        "sha256": "92d0aa27293fc80a0851a7454ac03b63092ae8687c519a0684de3c0d4ff2ccfc",
+        "top_keys_preview": [
+          "b2_sleep_consolidation",
+          "base_anchor_nll",
+          "experiment",
+          "final_holdout_eval",
+          "gpu_name",
+          "model_id",
+          "paired_bootstrap_cis",
+          "round1_digest"
+        ]
+      },
+      {
+        "path": "runs/pillar3_l3_v2/pillar3_l3_v2_results.json",
+        "exists": true,
+        "valid_json": true,
+        "bytes": 40475,
+        "sha256": "5dfc2cfab18684e50780215cebf587d414d97318e6bde5e06fe5ef4cd8795e79",
+        "top_keys_preview": [
+          "base_anchor_nll",
+          "experiment",
+          "final_holdout_eval",
+          "gpu_name",
+          "model_id",
+          "paired_bootstrap_cis",
+          "part_a_round1_digest",
+          "part_a_round1_foraging"
+        ]
+      },
+      {
+        "path": "runs/gate2e_crossdomain/crossdomain_code_math_results.json",
+        "exists": true,
+        "valid_json": true,
+        "bytes": 8342,
+        "sha256": "1aceec9c2ec6e3d5d95d562110e6df63c0b492c7db6ae273b43638027fbc98bb",
+        "top_keys_preview": [
+          "base_anchor_nll",
+          "experiment",
+          "final_crossdomain_eval",
+          "foraging_stats",
+          "gpu_name",
+          "model_id",
+          "paired_bootstrap_cis",
+          "total_elapsed_sec"
+        ]
+      },
+      {
+        "path": "runs/gate2f_quad_domain/gate2f_quad_domain_results.json",
+        "exists": true,
+        "valid_json": true,
+        "bytes": 19898,
+        "sha256": "9b1c4b322c57fa0bc66502935347e0365b1cd19c950ef5ae88f482978dd2e437",
+        "top_keys_preview": [
+          "b1_zerolag_acc",
+          "b1_zerolag_fit",
+          "base_anchor_nll",
+          "experiment",
+          "final_quad_domain_eval",
+          "foraging_stats",
+          "gpu_name",
+          "model_id"
+        ]
+      },
+      {
+        "path": "runs/gate3/gate3_olmo3_7b_results.json",
+        "exists": true,
+        "valid_json": true,
+        "bytes": 1544,
+        "sha256": "40c8b2c63523d19e060fb4fa5ca3b3fa795711e15d2850034c74123a7a45dd95",
+        "top_keys_preview": [
+          "compute_dtype",
+          "g3_1_freeze_report",
+          "g3_1_quant_report",
+          "g3_2_mtp_concat_verify",
+          "g3_3_train_chunked_vib",
+          "g3_4_gate2b_surgery",
+          "gpu_name",
+          "gpu_total_gib"
+        ]
+      }
+    ]
+  }
+}

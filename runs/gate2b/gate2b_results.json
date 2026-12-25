@@ -1,0 +1,272 @@
+{
+  "exp2b1_nullspace_pareto": [
+    {
+      "adapter": "cum_gen_3",
+      "config": "orig_unpurified",
+      "anchor_nll_delta": 0.043,
+      "fwd_kl": 0.01038,
+      "code_nll_delta": 0.0294,
+      "frob_ret": 1.0,
+      "anc_cov_red": 1.0
+    },
+    {
+      "adapter": "newonly_gen_3",
+      "config": "orig_unpurified",
+      "anchor_nll_delta": 0.0515,
+      "fwd_kl": 0.01222,
+      "code_nll_delta": 0.1333,
+      "frob_ret": 1.0,
+      "anc_cov_red": 1.0
+    },
+    {
+      "adapter": "cum_gen_3",
+      "config": "soft_lam_5.0",
+      "anchor_nll_delta": 0.0006,
+      "fwd_kl": 0.00021,
+      "code_nll_delta": 0.0088,
+      "frob_ret": 0.956,
+      "anc_cov_red": 11.3
+    },
+    {
+      "adapter": "newonly_gen_3",
+      "config": "soft_lam_5.0",
+      "anchor_nll_delta": 0.0034,
+      "fwd_kl": 0.00043,
+      "code_nll_delta": 0.0613,
+      "frob_ret": 0.958,
+      "anc_cov_red": 8.7
+    },
+    {
+      "adapter": "cum_gen_3",
+      "config": "soft_lam_2.0",
+      "anchor_nll_delta": -0.0008,
+      "fwd_kl": 0.00013,
+      "code_nll_delta": 0.007,
+      "frob_ret": 0.938,
+      "anc_cov_red": 24.4
+    },
+    {
+      "adapter": "newonly_gen_3",
+      "config": "soft_lam_2.0",
+      "anchor_nll_delta": 0.002,
+      "fwd_kl": 0.00026,
+      "code_nll_delta": 0.0525,
+      "frob_ret": 0.939,
+      "anc_cov_red": 18.7
+    },
+    {
+      "adapter": "cum_gen_3",
+      "config": "soft_lam_1.0",
+      "anchor_nll_delta": -0.0008,
+      "fwd_kl": 0.0001,
+      "code_nll_delta": 0.0063,
+      "frob_ret": 0.926,
+      "anc_cov_red": 51.5
+    },
+    {
+      "adapter": "newonly_gen_3",
+      "config": "soft_lam_1.0",
+      "anchor_nll_delta": 0.0018,
+      "fwd_kl": 0.0002,
+      "code_nll_delta": 0.0469,
+      "frob_ret": 0.928,
+      "anc_cov_red": 39.2
+    },
+    {
+      "adapter": "cum_gen_3",
+      "config": "soft_lam_0.5",
+      "anchor_nll_delta": -0.0002,
+      "fwd_kl": 8e-05,
+      "code_nll_delta": 0.0058,
+      "frob_ret": 0.919,
+      "anc_cov_red": 132.2
+    },
+    {
+      "adapter": "newonly_gen_3",
+      "config": "soft_lam_0.5",
+      "anchor_nll_delta": 0.001,
+      "fwd_kl": 0.00016,
+      "code_nll_delta": 0.0431,
+      "frob_ret": 0.921,
+      "anc_cov_red": 98.8
+    },
+    {
+      "adapter": "cum_gen_3",
+      "config": "soft_lam_0.2",
+      "anchor_nll_delta": -0.0007,
+      "fwd_kl": 7e-05,
+      "code_nll_delta": 0.006,
+      "frob_ret": 0.915,
+      "anc_cov_red": 568.9
+    },
+    {
+      "adapter": "newonly_gen_3",
+      "config": "soft_lam_0.2",
+      "anchor_nll_delta": 0.0008,
+      "fwd_kl": 0.00014,
+      "code_nll_delta": 0.0397,
+      "frob_ret": 0.916,
+      "anc_cov_red": 431.8
+    },
+    {
+      "adapter": "cum_gen_3",
+      "config": "soft_lam_0.05",
+      "anchor_nll_delta": -0.0007,
+      "fwd_kl": 7e-05,
+      "code_nll_delta": 0.0061,
+      "frob_ret": 0.913,
+      "anc_cov_red": 7076.4
+    },
+    {
+      "adapter": "newonly_gen_3",
+      "config": "soft_lam_0.05",
+      "anchor_nll_delta": 0.0007,
+      "fwd_kl": 0.00013,
+      "code_nll_delta": 0.0369,
+      "frob_ret": 0.915,
+      "anc_cov_red": 5266.3
+    },
+    {
+      "adapter": "cum_gen_3",
+      "config": "hard_e90_k64",
+      "anchor_nll_delta": 0.0007,
+      "fwd_kl": 0.00022,
+      "code_nll_delta": 0.0076,
+      "frob_ret": 0.977,
+      "anc_cov_red": 7.8
+    },
+    {
+      "adapter": "newonly_gen_3",
+      "config": "hard_e90_k64",
+      "anchor_nll_delta": 0.0036,
+      "fwd_kl": 0.00043,
+      "code_nll_delta": 0.0598,
+      "frob_ret": 0.978,
+      "anc_cov_red": 6.2
+    }
+  ],
+  "exp2b3_real_qint4": [
+    {
+      "module": "0.mlp.down_proj",
+      "sub_half_pct": 100.0,
+      "fp32_leak": 0.0,
+      "naive_int4": 0.2054,
+      "a1_int4": 4.26e-05,
+      "a1_red_x": 4823,
+      "unmerged_4bit_fp16": 4.1e-06
+    },
+    {
+      "module": "0.self_attn.o_proj",
+      "sub_half_pct": 100.0,
+      "fp32_leak": 0.0,
+      "naive_int4": 0.1118,
+      "a1_int4": 2.33e-05,
+      "a1_red_x": 4802,
+      "unmerged_4bit_fp16": 3.7e-06
+    },
+    {
+      "module": "14.mlp.down_proj",
+      "sub_half_pct": 100.0,
+      "fp32_leak": 0.0,
+      "naive_int4": 0.2637,
+      "a1_int4": 5.62e-05,
+      "a1_red_x": 4694,
+      "unmerged_4bit_fp16": 6.1e-06
+    },
+    {
+      "module": "14.self_attn.o_proj",
+      "sub_half_pct": 100.0,
+      "fp32_leak": 0.0,
+      "naive_int4": 0.1945,
+      "a1_int4": 3.17e-05,
+      "a1_red_x": 6131,
+      "unmerged_4bit_fp16": 5.4e-06
+    },
+    {
+      "module": "20.mlp.down_proj",
+      "sub_half_pct": 100.0,
+      "fp32_leak": 0.0,
+      "naive_int4": 0.2587,
+      "a1_int4": 5.33e-05,
+      "a1_red_x": 4856,
+      "unmerged_4bit_fp16": 6.1e-06
+    },
+    {
+      "module": "20.self_attn.o_proj",
+      "sub_half_pct": 100.0,
+      "fp32_leak": 0.0,
+      "naive_int4": 0.1632,
+      "a1_int4": 3.45e-05,
+      "a1_red_x": 4728,
+      "unmerged_4bit_fp16": 5.7e-06
+    },
+    {
+      "module": "27.mlp.down_proj",
+      "sub_half_pct": 100.0,
+      "fp32_leak": 0.0,
+      "naive_int4": 0.2638,
+      "a1_int4": 5.48e-05,
+      "a1_red_x": 4818,
+      "unmerged_4bit_fp16": 4.5e-06
+    },
+    {
+      "module": "27.self_attn.o_proj",
+      "sub_half_pct": 100.0,
+      "fp32_leak": 0.0,
+      "naive_int4": 0.2251,
+      "a1_int4": 4.65e-05,
+      "a1_red_x": 4840,
+      "unmerged_4bit_fp16": 5.3e-06
+    },
+    {
+      "module": "7.mlp.down_proj",
+      "sub_half_pct": 100.0,
+      "fp32_leak": 0.0,
+      "naive_int4": 0.2254,
+      "a1_int4": 4.62e-05,
+      "a1_red_x": 4879,
+      "unmerged_4bit_fp16": 5.3e-06
+    },
+    {
+      "module": "7.self_attn.o_proj",
+      "sub_half_pct": 100.0,
+      "fp32_leak": 0.0,
+      "naive_int4": 0.1428,
+      "a1_int4": 2.97e-05,
+      "a1_red_x": 4801,
+      "unmerged_4bit_fp16": 4.5e-06
+    }
+  ],
+  "exp2b4_chunked_vib_vram": [
+    {
+      "scenario": "Qwen2.5-1.5B (V=151,936, T=2048)",
+      "vocab": 151936,
+      "hidden": 1536,
+      "n_tokens": 2048,
+      "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "chunked_256_peak_mib": 1399.5,
+      "naive_dense_peak_mib": 4918.6,
+      "vram_saving_x": 3.51
+    },
+    {
+      "scenario": "Qwen2.5-1.5B (V=151,936, T=4096)",
+      "vocab": 151936,
+      "hidden": 1536,
+      "n_tokens": 4096,
+      "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "chunked_256_peak_mib": 1458.2,
+      "naive_dense_peak_mib": "OOM (>7.6 GiB)",
+      "vram_saving_x": "OOM_PREVENTED"
+    },
+    {
+      "scenario": "Qwen3.8-27B  (V=248,320, T=4096)",
+      "vocab": 248320,
+      "hidden": 5120,
+      "n_tokens": 4096,
+      "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "chunked_256_peak_mib": 2480.3,
+      "naive_dense_peak_mib": "OOM (>7.6 GiB)",
+      "vram_saving_x": "OOM_PREVENTED"
+    }
+  ]
+}

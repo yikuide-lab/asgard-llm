@@ -1,0 +1,57 @@
+{
+  "model_id": "allenai/Olmo-3-7B-Think",
+  "gpu_name": "Tesla T4",
+  "gpu_total_gib": 14.56,
+  "compute_dtype": "torch.float16",
+  "load_sec": 358.0,
+  "load_alloc_vram_gib": 5.43,
+  "g3_1_quant_report": {
+    "quantized_heavy_linears": 128,
+    "skipped_sensitive_linears": 33,
+    "nf4_logical_params_B": 5.939,
+    "bf16_params_B": 1.359,
+    "approx_static_weight_gib": 5.57,
+    "skip_module_entry_count": 38
+  },
+  "g3_1_freeze_report": {
+    "trainable_lora_params": 11927552,
+    "frozen_deltanet_params": 0,
+    "frozen_visual_params": 0
+  },
+  "g3_2_mtp_concat_verify": {
+    "applicable": false
+  },
+  "g3_3_train_chunked_vib": {
+    "step_losses": [
+      0.8819,
+      0.8682,
+      1.3187
+    ],
+    "steps_elapsed_sec": 1.89,
+    "peak_train_vram_gib": 7.15,
+    "telemetry_before": {
+      "activation_erank": 184.20293426513672,
+      "mean_anisotropy": 0.552566658705473,
+      "deltanet_mean_out_norm": 0.0,
+      "plasmid_erank": 0.0,
+      "mtp_kl_mean": 0.0
+    },
+    "telemetry_after": {
+      "activation_erank": 184.19752883911133,
+      "mean_anisotropy": 0.5526532735675573,
+      "deltanet_mean_out_norm": 0.0,
+      "plasmid_erank": 13.294975116848946,
+      "mtp_kl_mean": 0.0
+    }
+  },
+  "g3_4_gate2b_surgery": {
+    "modules_surgeried": 64,
+    "surgery_elapsed_sec": 0.32,
+    "mean_frob_retained": 0.9935,
+    "median_anchor_cov_reduction": 10063.43,
+    "base_anchor_nll": 2.5448,
+    "pre_surgery_anchor_nll_delta": -0.0035,
+    "post_surgery_anchor_nll_delta": -2e-05
+  },
+  "total_elapsed_sec": 374.4
+}

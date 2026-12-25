@@ -1,0 +1,661 @@
+{
+  "model_id": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+  "gpu_name": "NVIDIA L4",
+  "dtype": "torch.bfloat16",
+  "base_anchor_nll": 2.8937,
+  "foraging_stats": {
+    "train_base_pass1": 0.5445,
+    "n_easy": 172,
+    "n_frontier": 110,
+    "n_hard_0of4": 139,
+    "n_cft_pairs": 450,
+    "n_hard_unlocked_host_rw": 60,
+    "n_exo_rw_pairs": 110,
+    "cft_stats": {
+      "num_cft_pairs": 450,
+      "num_tasks_covered": 248,
+      "error_category_counts": {
+        "AssertionError": 379,
+        "TypeError": 24,
+        "NameError": 14,
+        "IndexError": 14,
+        "ValueError": 4,
+        "RecursionError": 4,
+        "AttributeError": 3,
+        "SyntaxError": 2,
+        "FAIL": 2,
+        "TIMEOUT": 2,
+        "KeyError": 2
+      }
+    }
+  },
+  "meta_evolution_rounds": [
+    {
+      "meta_round": 1,
+      "records": [
+        {
+          "meta_round": 1,
+          "genome": {
+            "cft_ratio": 0.0,
+            "exo_rw_ratio": 0.0,
+            "kl_beta": 0.0,
+            "soft_lam": null,
+            "lr": 5e-05,
+            "genome_id": "4eb8d2904cfd"
+          },
+          "dev_pass_at_1": 0.6744,
+          "dev_pass_at_k": 0.7907,
+          "dev_ast_uniq": 0.6919,
+          "anchor_nll_delta": 0.152,
+          "forward_kl_to_base": 0.0178,
+          "train_elapsed_sec": 179.4,
+          "utility": -0.17106,
+          "immune_accepted": false,
+          "immune_reason": "FORGETTING(AncNLLΔ=+0.1520>0.15)",
+          "lineage_commit_id": "r1_4eb8d2904cfd",
+          "adapter_dir": "/content/asgard_p3/out/r1_c0_4eb8d2904cfd"
+        },
+        {
+          "meta_round": 1,
+          "genome": {
+            "cft_ratio": 0.0,
+            "exo_rw_ratio": 0.2,
+            "kl_beta": 0.25,
+            "soft_lam": null,
+            "lr": 3e-05,
+            "genome_id": "4a8caddbf267"
+          },
+          "dev_pass_at_1": 0.7151,
+          "dev_pass_at_k": 0.7907,
+          "dev_ast_uniq": 0.6395,
+          "anchor_nll_delta": 0.0238,
+          "forward_kl_to_base": 0.002552,
+          "train_elapsed_sec": 232.6,
+          "utility": 1.05581,
+          "immune_accepted": true,
+          "immune_reason": "PASS",
+          "lineage_commit_id": "r1_4a8caddbf267",
+          "adapter_dir": "/content/asgard_p3/out/r1_c1_4a8caddbf267"
+        },
+        {
+          "meta_round": 1,
+          "genome": {
+            "cft_ratio": 0.0,
+            "exo_rw_ratio": 0.2,
+            "kl_beta": 0.25,
+            "soft_lam": null,
+            "lr": 5e-05,
+            "genome_id": "57f45b703841"
+          },
+          "dev_pass_at_1": 0.7326,
+          "dev_pass_at_k": 0.8372,
+          "dev_ast_uniq": 0.6919,
+          "anchor_nll_delta": 0.023,
+          "forward_kl_to_base": 0.005615,
+          "train_elapsed_sec": 233.3,
+          "utility": 1.09477,
+          "immune_accepted": true,
+          "immune_reason": "PASS",
+          "lineage_commit_id": "r1_57f45b703841",
+          "adapter_dir": "/content/asgard_p3/out/r1_c2_57f45b703841"
+        },
+        {
+          "meta_round": 1,
+          "genome": {
+            "cft_ratio": 0.5,
+            "exo_rw_ratio": 0.4,
+            "kl_beta": 0.5,
+            "soft_lam": 2.0,
+            "lr": 3e-05,
+            "genome_id": "27464f7631b8"
+          },
+          "dev_pass_at_1": 0.7093,
+          "dev_pass_at_k": 0.8372,
+          "dev_ast_uniq": 0.7442,
+          "anchor_nll_delta": 0.008,
+          "forward_kl_to_base": 0.001292,
+          "train_elapsed_sec": 246.1,
+          "utility": 1.07674,
+          "immune_accepted": true,
+          "immune_reason": "PASS",
+          "lineage_commit_id": "r1_27464f7631b8",
+          "adapter_dir": "/content/asgard_p3/out/r1_c3_27464f7631b8"
+        }
+      ],
+      "policy_update": {
+        "updated": true,
+        "archive_size": 4,
+        "mean_utility": 0.76407,
+        "best_utility": 1.09477,
+        "probs": {
+          "cft_ratio": {
+            "0.0": 0.2457,
+            "0.25": 0.2938,
+            "0.5": 0.4605
+          },
+          "exo_rw_ratio": {
+            "0.0": 0.112,
+            "0.2": 0.49,
+            "0.4": 0.3979
+          },
+          "kl_beta": {
+            "0.0": 0.112,
+            "0.25": 0.49,
+            "0.5": 0.3979
+          },
+          "soft_lam": {
+            "0.5": 0.2311,
+            "1.0": 0.2311,
+            "2.0": 0.355,
+            "None": 0.1827
+          },
+          "lr": {
+            "3e-05": 0.5624,
+            "5e-05": 0.1652,
+            "8e-05": 0.2724
+          }
+        }
+      }
+    },
+    {
+      "meta_round": 2,
+      "records": [
+        {
+          "meta_round": 2,
+          "genome": {
+            "cft_ratio": 0.5,
+            "exo_rw_ratio": 0.2,
+            "kl_beta": 0.5,
+            "soft_lam": null,
+            "lr": 3e-05,
+            "genome_id": "605a64c2e1ed"
+          },
+          "dev_pass_at_1": 0.7791,
+          "dev_pass_at_k": 0.8837,
+          "dev_ast_uniq": 0.7209,
+          "anchor_nll_delta": 0.0285,
+          "forward_kl_to_base": 0.005265,
+          "train_elapsed_sec": 248.6,
+          "utility": 1.16047,
+          "immune_accepted": true,
+          "immune_reason": "PASS",
+          "lineage_commit_id": "r2_605a64c2e1ed",
+          "adapter_dir": "/content/asgard_p3/out/r2_c0_605a64c2e1ed"
+        },
+        {
+          "meta_round": 2,
+          "genome": {
+            "cft_ratio": 0.0,
+            "exo_rw_ratio": 0.4,
+            "kl_beta": 0.25,
+            "soft_lam": null,
+            "lr": 5e-05,
+            "genome_id": "6b700e3315e9"
+          },
+          "dev_pass_at_1": 0.7267,
+          "dev_pass_at_k": 0.8605,
+          "dev_ast_uniq": 0.686,
+          "anchor_nll_delta": 0.0208,
+          "forward_kl_to_base": 0.005381,
+          "train_elapsed_sec": 236.1,
+          "utility": 1.09651,
+          "immune_accepted": true,
+          "immune_reason": "PASS",
+          "lineage_commit_id": "r2_6b700e3315e9",
+          "adapter_dir": "/content/asgard_p3/out/r2_c1_6b700e3315e9"
+        },
+        {
+          "meta_round": 2,
+          "genome": {
+            "cft_ratio": 0.0,
+            "exo_rw_ratio": 0.2,
+            "kl_beta": 0.25,
+            "soft_lam": 0.5,
+            "lr": 5e-05,
+            "genome_id": "7971937f3a71"
+          },
+          "dev_pass_at_1": 0.7035,
+          "dev_pass_at_k": 0.8372,
+          "dev_ast_uniq": 0.75,
+          "anchor_nll_delta": 0.0028,
+          "forward_kl_to_base": 0.00113,
+          "train_elapsed_sec": 235.5,
+          "utility": 1.07151,
+          "immune_accepted": true,
+          "immune_reason": "PASS",
+          "lineage_commit_id": "r2_7971937f3a71",
+          "adapter_dir": "/content/asgard_p3/out/r2_c2_7971937f3a71"
+        },
+        {
+          "meta_round": 2,
+          "genome": {
+            "cft_ratio": 0.5,
+            "exo_rw_ratio": 0.2,
+            "kl_beta": 0.5,
+            "soft_lam": 1.0,
+            "lr": 3e-05,
+            "genome_id": "062dc983b5d1"
+          },
+          "dev_pass_at_1": 0.7442,
+          "dev_pass_at_k": 0.8605,
+          "dev_ast_uniq": 0.75,
+          "anchor_nll_delta": 0.0009,
+          "forward_kl_to_base": 0.00123,
+          "train_elapsed_sec": 248.6,
+          "utility": 1.12035,
+          "immune_accepted": true,
+          "immune_reason": "PASS",
+          "lineage_commit_id": "r2_062dc983b5d1",
+          "adapter_dir": "/content/asgard_p3/out/r2_c3_062dc983b5d1"
+        }
+      ],
+      "policy_update": {
+        "updated": true,
+        "archive_size": 8,
+        "mean_utility": 0.93814,
+        "best_utility": 1.16047,
+        "probs": {
+          "cft_ratio": {
+            "0.0": 0.2846,
+            "0.25": 0.2085,
+            "0.5": 0.5069
+          },
+          "exo_rw_ratio": {
+            "0.0": 0.0963,
+            "0.2": 0.6068,
+            "0.4": 0.2969
+          },
+          "kl_beta": {
+            "0.0": 0.0999,
+            "0.25": 0.4342,
+            "0.5": 0.4659
+          },
+          "soft_lam": {
+            "0.5": 0.2298,
+            "1.0": 0.2535,
+            "2.0": 0.2507,
+            "None": 0.266
+          },
+          "lr": {
+            "3e-05": 0.5791,
+            "5e-05": 0.2146,
+            "8e-05": 0.2062
+          }
+        }
+      }
+    },
+    {
+      "meta_round": 3,
+      "records": [
+        {
+          "meta_round": 3,
+          "genome": {
+            "cft_ratio": 0.5,
+            "exo_rw_ratio": 0.2,
+            "kl_beta": 0.5,
+            "soft_lam": null,
+            "lr": 8e-05,
+            "genome_id": "56dce89a9389"
+          },
+          "dev_pass_at_1": 0.6802,
+          "dev_pass_at_k": 0.7907,
+          "dev_ast_uniq": 0.593,
+          "anchor_nll_delta": 0.0527,
+          "forward_kl_to_base": 0.021602,
+          "train_elapsed_sec": 247.8,
+          "utility": 0.96249,
+          "immune_accepted": true,
+          "immune_reason": "PASS",
+          "lineage_commit_id": "r3_56dce89a9389",
+          "adapter_dir": "/content/asgard_p3/out/r3_c0_56dce89a9389"
+        },
+        {
+          "meta_round": 3,
+          "genome": {
+            "cft_ratio": 0.5,
+            "exo_rw_ratio": 0.4,
+            "kl_beta": 0.25,
+            "soft_lam": 1.0,
+            "lr": 8e-05,
+            "genome_id": "cc855f7da7bc"
+          },
+          "dev_pass_at_1": 0.686,
+          "dev_pass_at_k": 0.7907,
+          "dev_ast_uniq": 0.6686,
+          "anchor_nll_delta": 0.0099,
+          "forward_kl_to_base": 0.003255,
+          "train_elapsed_sec": 250.5,
+          "utility": 1.02965,
+          "immune_accepted": true,
+          "immune_reason": "PASS",
+          "lineage_commit_id": "r3_cc855f7da7bc",
+          "adapter_dir": "/content/asgard_p3/out/r3_c1_cc855f7da7bc"
+        },
+        {
+          "meta_round": 3,
+          "genome": {
+            "cft_ratio": 0.5,
+            "exo_rw_ratio": 0.2,
+            "kl_beta": 0.0,
+            "soft_lam": 0.5,
+            "lr": 8e-05,
+            "genome_id": "a6ebcf3cf8bf"
+          },
+          "dev_pass_at_1": 0.6977,
+          "dev_pass_at_k": 0.7907,
+          "dev_ast_uniq": 0.6977,
+          "anchor_nll_delta": -0.0035,
+          "forward_kl_to_base": 0.001249,
+          "train_elapsed_sec": 195.9,
+          "utility": 1.04419,
+          "immune_accepted": true,
+          "immune_reason": "PASS",
+          "lineage_commit_id": "r3_a6ebcf3cf8bf",
+          "adapter_dir": "/content/asgard_p3/out/r3_c2_a6ebcf3cf8bf"
+        },
+        {
+          "meta_round": 3,
+          "genome": {
+            "cft_ratio": 0.5,
+            "exo_rw_ratio": 0.2,
+            "kl_beta": 0.25,
+            "soft_lam": 1.0,
+            "lr": 3e-05,
+            "genome_id": "99db3bcb7842"
+          },
+          "dev_pass_at_1": 0.7326,
+          "dev_pass_at_k": 0.8372,
+          "dev_ast_uniq": 0.7035,
+          "anchor_nll_delta": -0.0008,
+          "forward_kl_to_base": 0.001058,
+          "train_elapsed_sec": 247.5,
+          "utility": 1.09593,
+          "immune_accepted": true,
+          "immune_reason": "PASS",
+          "lineage_commit_id": "r3_99db3bcb7842",
+          "adapter_dir": "/content/asgard_p3/out/r3_c3_99db3bcb7842"
+        }
+      ],
+      "policy_update": {
+        "updated": true,
+        "archive_size": 12,
+        "mean_utility": 0.96978,
+        "best_utility": 1.16047,
+        "probs": {
+          "cft_ratio": {
+            "0.0": 0.2043,
+            "0.25": 0.1606,
+            "0.5": 0.6351
+          },
+          "exo_rw_ratio": {
+            "0.0": 0.0877,
+            "0.2": 0.6699,
+            "0.4": 0.2424
+          },
+          "kl_beta": {
+            "0.0": 0.1066,
+            "0.25": 0.4581,
+            "0.5": 0.4353
+          },
+          "soft_lam": {
+            "0.5": 0.2194,
+            "1.0": 0.3304,
+            "2.0": 0.2065,
+            "None": 0.2437
+          },
+          "lr": {
+            "3e-05": 0.6074,
+            "5e-05": 0.1784,
+            "8e-05": 0.2142
+          }
+        }
+      }
+    }
+  ],
+  "final_policy_probs": {
+    "cft_ratio": {
+      "0.0": 0.2043,
+      "0.25": 0.1606,
+      "0.5": 0.6351
+    },
+    "exo_rw_ratio": {
+      "0.0": 0.0877,
+      "0.2": 0.6699,
+      "0.4": 0.2424
+    },
+    "kl_beta": {
+      "0.0": 0.1066,
+      "0.25": 0.4581,
+      "0.5": 0.4353
+    },
+    "soft_lam": {
+      "0.5": 0.2194,
+      "1.0": 0.3304,
+      "2.0": 0.2065,
+      "None": 0.2437
+    },
+    "lr": {
+      "3e-05": 0.6074,
+      "5e-05": 0.1784,
+      "8e-05": 0.2142
+    }
+  },
+  "champion_dev_record": {
+    "meta_round": 2,
+    "genome": {
+      "cft_ratio": 0.5,
+      "exo_rw_ratio": 0.2,
+      "kl_beta": 0.5,
+      "soft_lam": null,
+      "lr": 3e-05,
+      "genome_id": "605a64c2e1ed"
+    },
+    "dev_pass_at_1": 0.7791,
+    "dev_pass_at_k": 0.8837,
+    "dev_ast_uniq": 0.7209,
+    "anchor_nll_delta": 0.0285,
+    "forward_kl_to_base": 0.005265,
+    "train_elapsed_sec": 248.6,
+    "utility": 1.16047,
+    "immune_accepted": true,
+    "immune_reason": "PASS",
+    "lineage_commit_id": "r2_605a64c2e1ed",
+    "adapter_dir": "/content/asgard_p3/out/r2_c0_605a64c2e1ed"
+  },
+  "blind_holdout_verification": {
+    "base_gen0": {
+      "blind": {
+        "solved_tasks": 205,
+        "pass_at_1": 0.6284,
+        "pass_at_k": 0.7977,
+        "ast_unique_ratio": 0.6649,
+        "avg_tokens": 54.2335
+      },
+      "humaneval": {
+        "solved_tasks": 143,
+        "pass_at_1": 0.6639,
+        "pass_at_k": 0.872,
+        "ast_unique_ratio": 0.6982,
+        "avg_tokens": 131.8072
+      },
+      "elapsed_sec": 100.2,
+      "meta_record": null
+    },
+    "static_rft_baseline": {
+      "blind": {
+        "solved_tasks": 200,
+        "pass_at_1": 0.6702,
+        "pass_at_k": 0.7782,
+        "ast_unique_ratio": 0.4601,
+        "avg_tokens": 47.052
+      },
+      "humaneval": {
+        "solved_tasks": 138,
+        "pass_at_1": 0.6791,
+        "pass_at_k": 0.8415,
+        "ast_unique_ratio": 0.5419,
+        "avg_tokens": 120.6761
+      },
+      "elapsed_sec": 143.0,
+      "meta_record": {
+        "meta_round": 1,
+        "genome": {
+          "cft_ratio": 0.0,
+          "exo_rw_ratio": 0.0,
+          "kl_beta": 0.0,
+          "soft_lam": null,
+          "lr": 5e-05,
+          "genome_id": "4eb8d2904cfd"
+        },
+        "dev_pass_at_1": 0.6744,
+        "dev_pass_at_k": 0.7907,
+        "dev_ast_uniq": 0.6919,
+        "anchor_nll_delta": 0.152,
+        "forward_kl_to_base": 0.0178,
+        "train_elapsed_sec": 179.4,
+        "utility": -0.17106,
+        "immune_accepted": false,
+        "immune_reason": "FORGETTING(AncNLLΔ=+0.1520>0.15)",
+        "lineage_commit_id": "r1_4eb8d2904cfd",
+        "adapter_dir": "/content/asgard_p3/out/r1_c0_4eb8d2904cfd"
+      }
+    },
+    "round1_best_accepted": {
+      "blind": {
+        "solved_tasks": 204,
+        "pass_at_1": 0.697,
+        "pass_at_k": 0.7938,
+        "ast_unique_ratio": 0.4995,
+        "avg_tokens": 51.3093
+      },
+      "humaneval": {
+        "solved_tasks": 142,
+        "pass_at_1": 0.6883,
+        "pass_at_k": 0.8659,
+        "ast_unique_ratio": 0.5358,
+        "avg_tokens": 147.5511
+      },
+      "elapsed_sec": 151.4,
+      "meta_record": {
+        "meta_round": 1,
+        "genome": {
+          "cft_ratio": 0.0,
+          "exo_rw_ratio": 0.2,
+          "kl_beta": 0.25,
+          "soft_lam": null,
+          "lr": 5e-05,
+          "genome_id": "57f45b703841"
+        },
+        "dev_pass_at_1": 0.7326,
+        "dev_pass_at_k": 0.8372,
+        "dev_ast_uniq": 0.6919,
+        "anchor_nll_delta": 0.023,
+        "forward_kl_to_base": 0.005615,
+        "train_elapsed_sec": 233.3,
+        "utility": 1.09477,
+        "immune_accepted": true,
+        "immune_reason": "PASS",
+        "lineage_commit_id": "r1_57f45b703841",
+        "adapter_dir": "/content/asgard_p3/out/r1_c2_57f45b703841"
+      }
+    },
+    "meta_evolved_champion": {
+      "blind": {
+        "solved_tasks": 207,
+        "pass_at_1": 0.7038,
+        "pass_at_k": 0.8054,
+        "ast_unique_ratio": 0.519,
+        "avg_tokens": 52.4144
+      },
+      "humaneval": {
+        "solved_tasks": 129,
+        "pass_at_1": 0.5846,
+        "pass_at_k": 0.7866,
+        "ast_unique_ratio": 0.5114,
+        "avg_tokens": 64.7904
+      },
+      "elapsed_sec": 110.9,
+      "meta_record": {
+        "meta_round": 2,
+        "genome": {
+          "cft_ratio": 0.5,
+          "exo_rw_ratio": 0.2,
+          "kl_beta": 0.5,
+          "soft_lam": null,
+          "lr": 3e-05,
+          "genome_id": "605a64c2e1ed"
+        },
+        "dev_pass_at_1": 0.7791,
+        "dev_pass_at_k": 0.8837,
+        "dev_ast_uniq": 0.7209,
+        "anchor_nll_delta": 0.0285,
+        "forward_kl_to_base": 0.005265,
+        "train_elapsed_sec": 248.6,
+        "utility": 1.16047,
+        "immune_accepted": true,
+        "immune_reason": "PASS",
+        "lineage_commit_id": "r2_605a64c2e1ed",
+        "adapter_dir": "/content/asgard_p3/out/r2_c0_605a64c2e1ed"
+      }
+    }
+  },
+  "paired_bootstrap_cis": {
+    "champion_vs_base": {
+      "blind": {
+        "diff": 0.0754,
+        "ci_lo": 0.0486,
+        "ci_hi": 0.1041,
+        "n_tasks": 257
+      },
+      "humaneval": {
+        "diff": -0.0793,
+        "ci_lo": -0.1296,
+        "ci_hi": -0.0305,
+        "n_tasks": 164
+      }
+    },
+    "champion_vs_static_rft": {
+      "blind": {
+        "diff": 0.0336,
+        "ci_lo": 0.0087,
+        "ci_hi": 0.0618,
+        "n_tasks": 257
+      },
+      "humaneval": {
+        "diff": -0.0945,
+        "ci_lo": -0.141,
+        "ci_hi": -0.0472,
+        "n_tasks": 164
+      }
+    },
+    "champion_vs_round1_best": {
+      "blind": {
+        "diff": 0.0068,
+        "ci_lo": -0.0136,
+        "ci_hi": 0.0272,
+        "n_tasks": 257
+      },
+      "humaneval": {
+        "diff": -0.1037,
+        "ci_lo": -0.1547,
+        "ci_hi": -0.0541,
+        "n_tasks": 164
+      }
+    },
+    "static_rft_vs_base": {
+      "blind": {
+        "diff": 0.0418,
+        "ci_lo": 0.0204,
+        "ci_hi": 0.0642,
+        "n_tasks": 257
+      },
+      "humaneval": {
+        "diff": 0.0152,
+        "ci_lo": -0.013,
+        "ci_hi": 0.0427,
+        "n_tasks": 164
+      }
+    }
+  },
+  "total_elapsed_sec": 3941.2
+}

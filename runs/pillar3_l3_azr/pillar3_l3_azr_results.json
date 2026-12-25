@@ -1,0 +1,641 @@
+{
+  "experiment": "Pillar 3 L3: AZR Autonomous Self-Proposed Foraging Loop (ZERO External Training Data)",
+  "model_id": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+  "gpu_name": "Tesla T4",
+  "vllm_dtype": "float16",
+  "base_anchor_nll": 2.9038,
+  "round1_foraging": {
+    "round": 1,
+    "raw_proposals": 192,
+    "static_passed": 96,
+    "det_sandbox_passed": 18,
+    "clean_verified_tasks": 16,
+    "reject_hist": {
+      "INVALID_CODE_AST_OR_SIGNATURE": 14,
+      "FORBIDDEN_ATTR_code": 2,
+      "TEST_SYNTAX_ERROR": 27,
+      "PARSE_FAIL": 41,
+      "TRIVIAL_FUNCTION_BODY": 5,
+      "INSUFFICIENT_ASSERTS": 7,
+      "REF_SBX_FAIL": 78,
+      "INTRA_POOL_DUPLICATE_FN": 2
+    },
+    "max_observed_heldout_5gram": 0.1667,
+    "max_observed_heldout_ast_sim": 0.4545,
+    "blind_eval_pass1_on_azr": 0.8125,
+    "n_frontier": 5,
+    "n_hard_0of4": 1,
+    "n_trivial_4of4": 10,
+    "n_hard_unlocked_host_rw": 1,
+    "n_frontier_pairs": 9,
+    "n_cft_pairs": 9,
+    "n_exo_rw_pairs": 2,
+    "n_trivial_pairs": 10,
+    "frontier_yield_of_verified": 0.375,
+    "bandit_update": {
+      "round": 1,
+      "mean_proposal_reward": 0.0187,
+      "n_proposals_scored": 192,
+      "top5_categories": [
+        [
+          "tree_nested",
+          0.107322
+        ],
+        [
+          "str_compress",
+          0.051971
+        ],
+        [
+          "arr_monotonic",
+          0.051971
+        ],
+        [
+          "dict_freq",
+          0.046603
+        ],
+        [
+          "dict_cache",
+          0.046603
+        ]
+      ],
+      "bottom5_categories": [
+        [
+          "str_sliding",
+          0.03635
+        ],
+        [
+          "str_parsing",
+          0.03635
+        ],
+        [
+          "arr_intervals",
+          0.03635
+        ],
+        [
+          "arr_twoptr",
+          0.03635
+        ],
+        [
+          "num_bitmask",
+          0.03635
+        ]
+      ],
+      "per_category_mean_reward": {
+        "str_sliding": 0.0,
+        "str_parsing": 0.0,
+        "str_compress": 0.05,
+        "arr_intervals": 0.0,
+        "arr_monotonic": 0.05,
+        "arr_twoptr": 0.0,
+        "num_bitmask": 0.0,
+        "num_theory": 0.0,
+        "num_base": 0.0,
+        "mat_grid": 0.0,
+        "mat_bfs": 0.0,
+        "graph_dag": 0.0,
+        "dict_freq": 0.0357,
+        "dict_cache": 0.0357,
+        "dp_1d": 0.0,
+        "dp_knapsack": 0.0,
+        "stack_expr": 0.0,
+        "heap_greedy": 0.0,
+        "tree_nested": 0.1333,
+        "search_bsearch": 0.0,
+        "seq_subseq": 0.0,
+        "geom_discrete": 0.0,
+        "sim_automaton": 0.0
+      }
+    },
+    "cft_stats": {
+      "num_cft_pairs": 9,
+      "num_tasks_covered": 6,
+      "error_category_counts": {
+        "AssertionError": 8,
+        "IndexError": 1
+      }
+    }
+  },
+  "round1_digest": {
+    "name": "azr_r1_digested",
+    "n_pairs": 28,
+    "kl_beta": 0.25,
+    "soft_lam": 2.0,
+    "lr": 5e-05,
+    "steps": 160,
+    "loss": 0.0315,
+    "anchor_nll": 2.9223,
+    "forward_kl_to_base": 0.004452,
+    "surgery": {
+      "mean_frob_retained": 0.9647,
+      "median_anchor_cov_reduction": 32.77
+    },
+    "elapsed_sec": 394.0,
+    "adapter_dir": "/content/asgard_azr/ckpts/azr_r1_digested",
+    "anchor_nll_delta": 0.0185
+  },
+  "round2_foraging": {
+    "round": 2,
+    "raw_proposals": 192,
+    "static_passed": 166,
+    "det_sandbox_passed": 54,
+    "clean_verified_tasks": 38,
+    "reject_hist": {
+      "INSUFFICIENT_ASSERTS": 4,
+      "TEST_SYNTAX_ERROR": 14,
+      "INVALID_CODE_AST_OR_SIGNATURE": 6,
+      "PARSE_FAIL": 1,
+      "FORBIDDEN_ATTR_code": 1,
+      "REF_SBX_FAIL": 110,
+      "REF_SBX_TIMEOUT": 2,
+      "INTRA_POOL_DUPLICATE_FN": 6,
+      "INTRA_POOL_DUPLICATE_AST": 4,
+      "HELDOUT_5GRAM_CONTAMINATION": 3,
+      "INTRA_POOL_DUPLICATE_PROMPT": 1,
+      "HELDOUT_AST_CONTAMINATION": 2
+    },
+    "max_observed_heldout_5gram": 0.25,
+    "max_observed_heldout_ast_sim": 0.5227,
+    "blind_eval_pass1_on_azr": 0.8553,
+    "n_frontier": 4,
+    "n_hard_0of4": 4,
+    "n_trivial_4of4": 30,
+    "n_hard_unlocked_host_rw": 2,
+    "n_frontier_pairs": 7,
+    "n_cft_pairs": 13,
+    "n_exo_rw_pairs": 4,
+    "n_trivial_pairs": 30,
+    "frontier_yield_of_verified": 0.2105,
+    "bandit_update": {
+      "round": 2,
+      "mean_proposal_reward": 0.0281,
+      "n_proposals_scored": 192,
+      "top5_categories": [
+        [
+          "str_sliding",
+          0.135642
+        ],
+        [
+          "tree_nested",
+          0.12709
+        ],
+        [
+          "str_compress",
+          0.052837
+        ],
+        [
+          "stack_expr",
+          0.048494
+        ],
+        [
+          "arr_monotonic",
+          0.039684
+        ]
+      ],
+      "bottom5_categories": [
+        [
+          "str_parsing",
+          0.029254
+        ],
+        [
+          "arr_intervals",
+          0.029254
+        ],
+        [
+          "num_bitmask",
+          0.029254
+        ],
+        [
+          "num_base",
+          0.029254
+        ],
+        [
+          "mat_grid",
+          0.029254
+        ]
+      ],
+      "per_category_mean_reward": {
+        "str_sliding": 0.25,
+        "str_parsing": 0.0,
+        "str_compress": 0.05,
+        "arr_intervals": 0.0,
+        "arr_prefix": 0.0,
+        "arr_monotonic": 0.0,
+        "arr_twoptr": 0.06,
+        "num_bitmask": 0.0,
+        "num_theory": 0.0625,
+        "num_base": 0.0,
+        "mat_grid": 0.0,
+        "mat_bfs": 0.0,
+        "graph_dag": 0.0,
+        "dict_freq": 0.0,
+        "dict_cache": 0.0,
+        "dp_1d": 0.0,
+        "dp_knapsack": 0.0,
+        "stack_expr": 0.1,
+        "heap_greedy": 0.0,
+        "tree_nested": 0.07,
+        "search_bsearch": 0.0,
+        "seq_subseq": 0.0,
+        "geom_discrete": 0.0
+      }
+    },
+    "cft_stats": {
+      "num_cft_pairs": 13,
+      "num_tasks_covered": 8,
+      "error_category_counts": {
+        "AssertionError": 6,
+        "FAIL": 2,
+        "TIMEOUT": 2,
+        "KeyError": 1,
+        "TypeError": 1,
+        "NameError": 1
+      }
+    }
+  },
+  "round2_cumulative_digest": {
+    "name": "azr_r2_cumulative",
+    "n_pairs": 46,
+    "kl_beta": 0.25,
+    "soft_lam": 2.0,
+    "lr": 5e-05,
+    "steps": 200,
+    "loss": 0.0345,
+    "anchor_nll": 2.9269,
+    "forward_kl_to_base": 0.004382,
+    "surgery": {
+      "mean_frob_retained": 0.9646,
+      "median_anchor_cov_reduction": 37.04
+    },
+    "elapsed_sec": 449.3,
+    "adapter_dir": "/content/asgard_azr/ckpts/azr_r2_cumulative",
+    "anchor_nll_delta": 0.0231
+  },
+  "round2_specialist_digest": {
+    "name": "azr_r2_specialist",
+    "n_pairs": 32,
+    "kl_beta": 0.0,
+    "soft_lam": 1.0,
+    "lr": 5e-05,
+    "steps": 0,
+    "loss": 32.0,
+    "anchor_nll": 2.9045,
+    "forward_kl_to_base": 0.000169,
+    "surgery": {
+      "mean_frob_retained": 0.959,
+      "median_anchor_cov_reduction": 165.2
+    },
+    "elapsed_sec": 322.0,
+    "adapter_dir": "/content/asgard_azr/ckpts/azr_r2_specialist",
+    "anchor_nll_delta": 0.0007
+  },
+  "b2_sleep_consolidation": {
+    "anchor_nll": 2.908,
+    "anchor_nll_delta": 0.0042,
+    "forward_kl_to_base": 0.000413,
+    "consolidation_summary": {
+      "method": "cholesky_clipped_b2",
+      "heterogeneous_rank": true,
+      "target_avg_rank": 16,
+      "num_modules": 196,
+      "total_params": 18463744,
+      "rank_min": 4,
+      "rank_median": 10.0,
+      "rank_max": 32,
+      "mean_act_rel_err": 0.28438,
+      "median_act_rel_err": 0.24225,
+      "mean_frob_rel_err": 0.59409
+    }
+  },
+  "final_holdout_eval": {
+    "base_gen0": {
+      "dev_pass1": 0.657,
+      "doc_sentinel_pass1": 0.657,
+      "cft_leak_rate": 0.0,
+      "blind_pass1": 0.6352,
+      "blind_pass8": 0.7821,
+      "blind_ast_uniq": 0.6479,
+      "he_pass1": 0.6707,
+      "he_pass8": 0.8537,
+      "he_ast_uniq": 0.6913,
+      "anchor_nll_delta": 0.0,
+      "forward_kl_to_base": 0.0
+    },
+    "azr_r1_digested": {
+      "dev_pass1": 0.7209,
+      "doc_sentinel_pass1": 0.7151,
+      "cft_leak_rate": 0.0,
+      "blind_pass1": 0.6435,
+      "blind_pass8": 0.7665,
+      "blind_ast_uniq": 0.5452,
+      "he_pass1": 0.7104,
+      "he_pass8": 0.8354,
+      "he_ast_uniq": 0.487,
+      "anchor_nll_delta": 0.0185,
+      "forward_kl_to_base": 0.004452
+    },
+    "azr_r2_cumulative": {
+      "dev_pass1": 0.6744,
+      "doc_sentinel_pass1": 0.6686,
+      "cft_leak_rate": 0.0,
+      "blind_pass1": 0.6376,
+      "blind_pass8": 0.7704,
+      "blind_ast_uniq": 0.5428,
+      "he_pass1": 0.7005,
+      "he_pass8": 0.8232,
+      "he_ast_uniq": 0.5213,
+      "anchor_nll_delta": 0.0231,
+      "forward_kl_to_base": 0.004382
+    },
+    "azr_r2_specialist": {
+      "dev_pass1": 0.6744,
+      "doc_sentinel_pass1": 0.6919,
+      "cft_leak_rate": 0.0,
+      "blind_pass1": 0.6245,
+      "blind_pass8": 0.7549,
+      "blind_ast_uniq": 0.5131,
+      "he_pass1": 0.6806,
+      "he_pass8": 0.8293,
+      "he_ast_uniq": 0.5572,
+      "anchor_nll_delta": 0.0007,
+      "forward_kl_to_base": 0.000169
+    },
+    "azr_b2_sleep_hetero_r16": {
+      "dev_pass1": 0.7093,
+      "doc_sentinel_pass1": 0.6977,
+      "cft_leak_rate": 0.0,
+      "blind_pass1": 0.6435,
+      "blind_pass8": 0.7665,
+      "blind_ast_uniq": 0.5399,
+      "he_pass1": 0.7088,
+      "he_pass8": 0.8476,
+      "he_ast_uniq": 0.5419,
+      "anchor_nll_delta": 0.0042,
+      "forward_kl_to_base": 0.000413
+    }
+  },
+  "paired_bootstrap_cis": {
+    "azr_r1_digested_vs_base": {
+      "mbpp_blind": {
+        "n_tasks": 257,
+        "mean_diff": 0.0083,
+        "ci95_low": -0.0151,
+        "ci95_high": 0.0311,
+        "stat_sig_positive": false
+      },
+      "humaneval": {
+        "n_tasks": 164,
+        "mean_diff": 0.0396,
+        "ci95_low": 0.0046,
+        "ci95_high": 0.0777,
+        "stat_sig_positive": true
+      }
+    },
+    "azr_r2_cumulative_vs_base": {
+      "mbpp_blind": {
+        "n_tasks": 257,
+        "mean_diff": 0.0024,
+        "ci95_low": -0.0161,
+        "ci95_high": 0.0219,
+        "stat_sig_positive": false
+      },
+      "humaneval": {
+        "n_tasks": 164,
+        "mean_diff": 0.0297,
+        "ci95_low": -0.0069,
+        "ci95_high": 0.0671,
+        "stat_sig_positive": false
+      }
+    },
+    "azr_r2_specialist_vs_base": {
+      "mbpp_blind": {
+        "n_tasks": 257,
+        "mean_diff": -0.0107,
+        "ci95_low": -0.0321,
+        "ci95_high": 0.0107,
+        "stat_sig_positive": false
+      },
+      "humaneval": {
+        "n_tasks": 164,
+        "mean_diff": 0.0099,
+        "ci95_low": -0.0259,
+        "ci95_high": 0.0473,
+        "stat_sig_positive": false
+      }
+    },
+    "azr_b2_sleep_hetero_r16_vs_base": {
+      "mbpp_blind": {
+        "n_tasks": 257,
+        "mean_diff": 0.0083,
+        "ci95_low": -0.0122,
+        "ci95_high": 0.0292,
+        "stat_sig_positive": false
+      },
+      "humaneval": {
+        "n_tasks": 164,
+        "mean_diff": 0.0381,
+        "ci95_low": 0.0061,
+        "ci95_high": 0.0701,
+        "stat_sig_positive": true
+      }
+    },
+    "azr_r2_cum_vs_r1": {
+      "mbpp_blind": {
+        "n_tasks": 257,
+        "mean_diff": -0.0058,
+        "ci95_low": -0.0311,
+        "ci95_high": 0.0185,
+        "stat_sig_positive": false
+      },
+      "humaneval": {
+        "n_tasks": 164,
+        "mean_diff": -0.0099,
+        "ci95_low": -0.0381,
+        "ci95_high": 0.0168,
+        "stat_sig_positive": false
+      }
+    }
+  },
+  "sample_verified_azr_tasks": [
+    {
+      "proposal_id": "azr_r1_000_1e6ff7",
+      "category_id": "str_compress",
+      "round_idx": 1,
+      "fn_name": "encode_run_length",
+      "signature": "def encode_run_length(input_string):",
+      "problem": "Implement the `encode_run_length` function that takes a string `input_string` and returns a new string where each run of the same character is replaced by a single character followed by the count of the run. The input string can contain both uppercase and lowercase letters.\n\nFor example:\n- Input: \"aabbbcc\"\n- Output: \"a2b3c2\"\n\nNote: The input string will only contain letters from the ASCII alphabet, and the length of the input string will be at most 1000 characters.",
+      "reference_code": "def encode_run_length(input_string):\n    if not input_string:\n        return \"\"\n\n    output = []\n    count = 1\n    for i in range(1, len(input_string)):\n        if input_string[i] == input_string[i - 1]:\n            count += 1\n        else:\n            output.append(input_string[i - 1] + str(count))\n            count = 1\n    output.append(input_string[-1] + str(count))\n    return ''.join(output)",
+      "test_code": "assert encode_run_length(\"aabbbcc\") == \"a2b3c2\"\nassert encode_run_length(\"abc\") == \"a1b1c1\"\nassert encode_run_length(\"\") == \"\"\nassert encode_run_length(\"aaa\") == \"a3\"\nassert encode_run_length(\"ab\") == \"a1b1\"\nassert encode_run_length(\"aabb\") == \"a2b2\"",
+      "n_asserts": 6,
+      "prompt_style": "instruction",
+      "formatted_prompt": "Write a Python function `def encode_run_length(input_string):` to solve the following task:\nImplement the `encode_run_length` function that takes a string `input_string` and returns a new string where each run of the same character is replaced by a single character followed by the count of the run. The input string can contain both uppercase and lowercase letters.\n\nFor example:\n- Input: \"aabbbcc\"\n- Output: \"a2b3c2\"\n\nNote: The input string will only contain letters from the ASCII alphabet, and the length of the input string will be at most 1000 characters.\nReturn only valid Python code inside a ```python``` code block.",
+      "base_pass_rate": 0.75,
+      "difficulty_bucket": "AZR_FRONTIER",
+      "proposer_reward": 0.5,
+      "max_heldout_ngram_overlap": 0.0303,
+      "max_heldout_ast_sim": 0.1792
+    },
+    {
+      "proposal_id": "azr_r1_001_1ef364",
+      "category_id": "dict_cache",
+      "round_idx": 1,
+      "fn_name": "unique_elements_preserve_order",
+      "signature": "def unique_elements_preserve_order(input_list):",
+      "problem": "You need to implement a function that takes a list of strings and returns a new list with duplicates removed while preserving the order of the unique elements. The function should handle cases where the input list contains the same element multiple times and should be deterministic.",
+      "reference_code": "def unique_elements_preserve_order(input_list):\n    seen = set()\n    unique_list = []\n    for item in input_list:\n        if item not in seen:\n            seen.add(item)\n            unique_list.append(item)\n    return unique_list",
+      "test_code": "assert unique_elements_preserve_order([\"apple\", \"banana\", \"apple\", \"orange\"]) == [\"apple\", \"banana\", \"orange\"]\nassert unique_elements_preserve_order([\"hello\", \"world\", \"hello\", \"world\", \"hello\"]) == [\"hello\", \"world\"]\nassert unique_elements_preserve_order([\"a\", \"b\", \"c\", \"a\", \"b\"]) == [\"a\", \"b\", \"c\"]\nassert unique_elements_preserve_order([]) == []\nassert unique_elements_preserve_order([\"x\", \"y\", \"x\"]) == [\"x\", \"y\"]\nassert unique_elements_preserve_order([\"distinct\", \"elements\", \"distinct\", \"elements\"]) == [\"distinct\", \"elements\"]",
+      "n_asserts": 6,
+      "prompt_style": "docstring",
+      "formatted_prompt": "Complete the following Python function strictly according to its docstring.\n\ndef unique_elements_preserve_order(input_list):\n    \"\"\"You need to implement a function that takes a list of strings and returns a new list with duplicates removed while preserving the order of the unique elements. The function should handle cases where the input list contains the same element multiple times and should be deterministic.\"\"\"\n",
+      "base_pass_rate": 0.75,
+      "difficulty_bucket": "AZR_FRONTIER",
+      "proposer_reward": 0.5,
+      "max_heldout_ngram_overlap": 0.0303,
+      "max_heldout_ast_sim": 0.4
+    },
+    {
+      "proposal_id": "azr_r1_002_d6ce07",
+      "category_id": "dict_cache",
+      "round_idx": 1,
+      "fn_name": "remove_duplicates",
+      "signature": "def remove_duplicates(sequence):",
+      "problem": "Write a Python function `remove_duplicates(sequence)` that removes duplicate elements from a given sequence while maintaining the original order of elements. The function should use an index tracking dictionary to track which elements have already been encountered. If an element is encountered for the first time, it should be added to the output list and its index in the input list is recorded in the dictionary. If an element is encountered again, it should not be added to the output list.\n\nEdge Cases:\n- An empty list should return an empty list.\n- A list with a single element should return the same list.\n- A list with repeated elements should have duplicates removed, maintaining the order of the first occurrence of each element.",
+      "reference_code": "def remove_duplicates(sequence):\n    seen_indices = {}\n    result = []\n    for i, x in enumerate(sequence):\n        if x not in seen_indices:\n            seen_indices[x] = i\n            result.append(x)\n    return result",
+      "test_code": "assert remove_duplicates([]) == []\nassert remove_duplicates([1]) == [1]\nassert remove_duplicates([1, 2, 3, 2, 4]) == [1, 2, 3, 4]\nassert remove_duplicates([1, 2, 3, 2, 4, 3]) == [1, 2, 3, 4]\nassert remove_duplicates([1, 2, 2, 1, 2, 1, 2]) == [1, 2]",
+      "n_asserts": 5,
+      "prompt_style": "instruction",
+      "formatted_prompt": "Write a Python function `def remove_duplicates(sequence):` to solve the following task:\nWrite a Python function `remove_duplicates(sequence)` that removes duplicate elements from a given sequence while maintaining the original order of elements. The function should use an index tracking dictionary to track which elements have already been encountered. If an element is encountered for the first time, it should be added to the output list and its index in the input list is recorded in the dictionary. If an element is encountered again, it should not be added to the output list.\n\nEdge Cases:\n- An empty list should return an empty list.\n- A list with a single element should return the same list.\n- A list with repeated elements should have duplicates removed, maintaining the order of the first occurrence of each element.\nReturn only valid Python code inside a ```python``` code block.",
+      "base_pass_rate": 1.0,
+      "difficulty_bucket": "AZR_TRIVIAL",
+      "proposer_reward": 0.0,
+      "max_heldout_ngram_overlap": 0.0102,
+      "max_heldout_ast_sim": 0.2949
+    },
+    {
+      "proposal_id": "azr_r1_003_56bc0c",
+      "category_id": "dict_cache",
+      "round_idx": 1,
+      "fn_name": "deduplicate_and_track_indices",
+      "signature": "def deduplicate_and_track_indices(numbers):",
+      "problem": "Given a list of integers, write a function that returns a dictionary where each key is a unique integer from the list and the corresponding value is a list of its indices in the original list.",
+      "reference_code": "def deduplicate_and_track_indices(numbers):\n    indices_dict = {}\n    for index, number in enumerate(numbers):\n        if number in indices_dict:\n            indices_dict[number].append(index)\n        else:\n            indices_dict[number] = [index]\n    return indices_dict",
+      "test_code": "assert deduplicate_and_track_indices([1, 2, 3, 2, 4]) == {1: [0], 2: [1, 3], 3: [2], 4: [4]}\nassert deduplicate_and_track_indices([5]) == {5: [0]}\nassert deduplicate_and_track_indices([]) == {}\nassert deduplicate_and_track_indices([1, 1, 1, 1, 1]) == {1: [0, 1, 2, 3, 4]}\nassert deduplicate_and_track_indices([1, 2, 3, 4, 5, 6]) == {1: [0], 2: [1], 3: [2], 4: [3], 5: [4], 6: [5]}\nassert deduplicate_and_track_indices([10, 20, 30, 40, 50]) == {10: [0], 20: [1], 30: [2], 40: [3], 50: [4]}",
+      "n_asserts": 6,
+      "prompt_style": "docstring",
+      "formatted_prompt": "Complete the following Python function strictly according to its docstring.\n\ndef deduplicate_and_track_indices(numbers):\n    \"\"\"Given a list of integers, write a function that returns a dictionary where each key is a unique integer from the list and the corresponding value is a list of its indices in the original list.\"\"\"\n",
+      "base_pass_rate": 1.0,
+      "difficulty_bucket": "AZR_TRIVIAL",
+      "proposer_reward": 0.0,
+      "max_heldout_ngram_overlap": 0.125,
+      "max_heldout_ast_sim": 0.3077
+    },
+    {
+      "proposal_id": "azr_r1_004_3affc6",
+      "category_id": "str_compress",
+      "round_idx": 1,
+      "fn_name": "encode_pattern",
+      "signature": "def encode_pattern(input_list):",
+      "problem": "Write a function `encode_pattern` that takes a list of integers and encodes it using a run-length encoding technique. In run-length encoding, sequences of the same value are replaced with a single value and the count of that value. For example, the list `[3, 3, 2, 2, 1]` should be encoded as `[(3, 2), (2, 2), (1, 1)]`.",
+      "reference_code": "def encode_pattern(input_list):\n    if not input_list:\n        return []\n    \n    encoded = [(input_list[0], 1)]\n    current_value = input_list[0]\n    \n    for value in input_list[1:]:\n        if value == current_value:\n            encoded[-1] = (encoded[-1][0], encoded[-1][1] + 1)\n        else:\n            current_value = value\n            encoded.append((value, 1))\n    \n    return encoded",
+      "test_code": "assert encode_pattern([]) == []\nassert encode_pattern([3, 3, 2, 2, 1]) == [(3, 2), (2, 2), (1, 1)]\nassert encode_pattern([5, 5, 5, 5, 5, 5, 5]) == [(5, 7)]\nassert encode_pattern([1, 1, 2, 2, 3, 3, 3, 3, 3]) == [(1, 2), (2, 2), (3, 5)]\nassert encode_pattern([10, 10, 10, 10, 10, 10, 10, 10, 10]) == [(10, 9)]\nassert encode_pattern([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]) == [(1, 1), (2, 1), (3, 1), (4, 1), (5, 1), (6, 1), (7, 1), (8, 1), (9, 1), (10, 1), (11, 1), (12, 1), (13, 1), (14, 1), (15, 1), (16, 1), (17, 1), (18, 1), (19, 1), (20, 1)]",
+      "n_asserts": 6,
+      "prompt_style": "instruction",
+      "formatted_prompt": "Write a Python function `def encode_pattern(input_list):` to solve the following task:\nWrite a function `encode_pattern` that takes a list of integers and encodes it using a run-length encoding technique. In run-length encoding, sequences of the same value are replaced with a single value and the count of that value. For example, the list `[3, 3, 2, 2, 1]` should be encoded as `[(3, 2), (2, 2), (1, 1)]`.\nReturn only valid Python code inside a ```python``` code block.",
+      "base_pass_rate": 1.0,
+      "difficulty_bucket": "AZR_TRIVIAL",
+      "proposer_reward": 0.0,
+      "max_heldout_ngram_overlap": 0.1667,
+      "max_heldout_ast_sim": 0.1694
+    },
+    {
+      "proposal_id": "azr_r2_000_dccb71",
+      "category_id": "dict_cache",
+      "round_idx": 2,
+      "fn_name": "find_longest_palindromic_substring",
+      "signature": "def find_longest_palindromic_substring(s):",
+      "problem": "Design a function `find_longest_palindromic_substring` that takes a string `s` as input and returns the longest palindromic substring within it. The function should handle edge cases such as empty strings and strings with all characters being the same.",
+      "reference_code": "def find_longest_palindromic_substring(s):\n    if not s:\n        return \"\"\n    \n    n = len(s)\n    dp = [[False] * n for _ in range(n)]\n    \n    start = 0\n    max_length = 1\n    \n    for i in range(n):\n        dp[i][i] = True\n    \n    for length in range(2, n + 1):\n        for i in range(n - length + 1):\n            j = i + length - 1\n            if s[i] == s[j] and (length == 2 or dp[i + 1][j - 1]):\n                dp[i][j] = True\n                if length > max_length:\n                    start = i\n                    max_length = length\n    \n    return s[start:start + max_length]",
+      "test_code": "assert find_longest_palindromic_substring(\"\") == \"\"\nassert find_longest_palindromic_substring(\"a\") == \"a\"\nassert find_longest_palindromic_substring(\"ab\") == \"a\"\nassert find_longest_palindromic_substring(\"bb\") == \"bb\"\nassert find_longest_palindromic_substring(\"abc\") == \"a\"\nassert find_longest_palindromic_substring(\"abba\") == \"abba\"\nassert find_longest_palindromic_substring(\"racecar\") == \"racecar\"",
+      "n_asserts": 7,
+      "prompt_style": "instruction",
+      "formatted_prompt": "Write a Python function `def find_longest_palindromic_substring(s):` to solve the following task:\nDesign a function `find_longest_palindromic_substring` that takes a string `s` as input and returns the longest palindromic substring within it. The function should handle edge cases such as empty strings and strings with all characters being the same.\nReturn only valid Python code inside a ```python``` code block.",
+      "base_pass_rate": 1.0,
+      "difficulty_bucket": "AZR_TRIVIAL",
+      "proposer_reward": 0.0,
+      "max_heldout_ngram_overlap": 0.0303,
+      "max_heldout_ast_sim": 0.4481
+    },
+    {
+      "proposal_id": "azr_r2_001_b4455f",
+      "category_id": "tree_nested",
+      "round_idx": 2,
+      "fn_name": "sum_nested_values",
+      "signature": "def sum_nested_values(nested_dict):",
+      "problem": "Given a nested dictionary `nested_dict`, traverse the dictionary recursively and return a new dictionary where each value is the sum of all values in the nested dictionaries at the same depth. Implement this problem using depth-first recursion.",
+      "reference_code": "def sum_nested_values(nested_dict):\n    def dfs(node):\n        if isinstance(node, dict):\n            return sum(dfs(value) for value in node.values())\n        elif isinstance(node, list):\n            return sum(dfs(item) for item in node)\n        else:\n            return node\n    \n    return dfs(nested_dict)",
+      "test_code": "assert sum_nested_values({}) == 0\nassert sum_nested_values({1: 2, 3: 4}) == 6\nassert sum_nested_values({'a': 1, 'b': {'c': 2, 'd': {'e': 3}}}) == 6\nassert sum_nested_values([1, 2, {'a': 3, 'b': {'c': 4}}]) == 10\nassert sum_nested_values([1, [2, [3, [4]]]]) == 10",
+      "n_asserts": 5,
+      "prompt_style": "docstring",
+      "formatted_prompt": "Complete the following Python function strictly according to its docstring.\n\ndef sum_nested_values(nested_dict):\n    \"\"\"Given a nested dictionary `nested_dict`, traverse the dictionary recursively and return a new dictionary where each value is the sum of all values in the nested dictionaries at the same depth. Implement this problem using depth-first recursion.\"\"\"\n",
+      "base_pass_rate": 0.0,
+      "difficulty_bucket": "AZR_HARD",
+      "proposer_reward": 0.6,
+      "max_heldout_ngram_overlap": 0.0,
+      "max_heldout_ast_sim": 0.2222
+    },
+    {
+      "proposal_id": "azr_r2_002_aeb50a",
+      "category_id": "arr_intervals",
+      "round_idx": 2,
+      "fn_name": "merge_intervals",
+      "signature": "def merge_intervals(intervals):",
+      "problem": "Given a list of intervals, merge all overlapping intervals. The intervals are represented as tuples of start and end times. The output should be a list of merged intervals in ascending order of their start times.",
+      "reference_code": "def merge_intervals(intervals):\n    if not intervals:\n        return []\n    \n    intervals.sort(key=lambda x: x[0])\n    merged = [intervals[0]]\n    \n    for interval in intervals[1:]:\n        if interval[0] <= merged[-1][1]:\n            merged[-1][1] = max(merged[-1][1], interval[1])\n        else:\n            merged.append(interval)\n    \n    return merged",
+      "test_code": "assert merge_intervals([]) == []\nassert merge_intervals([[1, 3], [2, 6], [8, 10], [15, 18]]) == [[1, 6], [8, 10], [15, 18]]\nassert merge_intervals([[1, 4], [2, 3]]) == [[1, 4]]\nassert merge_intervals([[1, 4], [0, 2], [3, 5]]) == [[0, 5]]\nassert merge_intervals([[1, 5]]) == [[1, 5]]\nassert merge_intervals([[1, 5], [5, 7]]) == [[1, 7]]",
+      "n_asserts": 6,
+      "prompt_style": "instruction",
+      "formatted_prompt": "Write a Python function with exact signature `def merge_intervals(intervals):`.\nSpecification: Given a list of intervals, merge all overlapping intervals. The intervals are represented as tuples of start and end times. The output should be a list of merged intervals in ascending order of their start times.\nReturn only valid Python code inside a ```python``` code block.",
+      "base_pass_rate": 1.0,
+      "difficulty_bucket": "AZR_TRIVIAL",
+      "proposer_reward": 0.0,
+      "max_heldout_ngram_overlap": 0.0,
+      "max_heldout_ast_sim": 0.1532
+    },
+    {
+      "proposal_id": "azr_r2_003_858e8e",
+      "category_id": "mat_grid",
+      "round_idx": 2,
+      "fn_name": "matrix_spiral_transpose",
+      "signature": "def matrix_spiral_transpose(matrix):",
+      "problem": "Given a 2D matrix `matrix`, transform it into a spiral matrix traversal by moving in a clockwise direction. The transformation should wrap around the matrix if necessary. Implement this problem using",
+      "reference_code": "def matrix_spiral_transpose(matrix):\n    if not matrix:\n        return []\n    \n    top, bottom, left, right = 0, len(matrix) - 1, 0, len(matrix[0]) - 1\n    result = []\n    \n    while top <= bottom and left <= right:\n        # Traverse from left to right\n        for i in range(left, right + 1):\n            result.append(matrix[top][i])\n        top += 1\n        \n        # Traverse from top to bottom\n        for i in range(top, bottom + 1):\n            result.append(matrix[i][right])\n        right -= 1\n        \n        if top <= bottom:\n            # Traverse from right to left\n            for i in range(right, left - 1, -1):\n                result.append(matrix[bottom][i])\n            bottom -= 1\n        \n        if left <= right:\n            # Traverse from bottom to top\n            for i in range(bottom, top - 1, -1):\n                result.append(matrix[i][left])\n            left += 1\n    \n    return result",
+      "test_code": "assert matrix_spiral_transpose([[1, 2, 3], [4, 5, 6], [7, 8, 9]]) == [1, 2, 3, 6, 9, 8, 7, 4, 5]\nassert matrix_spiral_transpose([[10], [20], [30]]) == [10, 20, 30]\nassert matrix_spiral_transpose([]) == []\nassert matrix_spiral_transpose([[1]]) == [1]\nassert matrix_spiral_transpose([[1, 2], [3, 4]]) == [1, 2, 4, 3]",
+      "n_asserts": 5,
+      "prompt_style": "docstring",
+      "formatted_prompt": "Complete the following Python function strictly according to its docstring.\n\ndef matrix_spiral_transpose(matrix):\n    \"\"\"Given a 2D matrix `matrix`, transform it into a spiral matrix traversal by moving in a clockwise direction. The transformation should wrap around the matrix if necessary. Implement this problem using\"\"\"\n",
+      "base_pass_rate": 1.0,
+      "difficulty_bucket": "AZR_TRIVIAL",
+      "proposer_reward": 0.0,
+      "max_heldout_ngram_overlap": 0.0,
+      "max_heldout_ast_sim": 0.1712
+    },
+    {
+      "proposal_id": "azr_r2_004_37afe2",
+      "category_id": "num_base",
+      "round_idx": 2,
+      "fn_name": "convert_to_binary",
+      "signature": "def convert_to_binary(number):",
+      "problem": "Implement a function `convert_to_binary` that converts a non-negative integer to its binary representation as a string, using an iterative approach similar to the given code snippet. The function should handle edge cases such as zero and negative inputs.",
+      "reference_code": "def convert_to_binary(number):\n    if number == 0:\n        return \"0\"\n    if number < 0:\n        raise ValueError(\"Input must be a non-negative integer\")\n    binary = \"\"\n    while number > 0:\n        remainder = number % 2\n        binary = str(remainder) + binary\n        number = number // 2\n    return binary",
+      "test_code": "assert convert_to_binary(0) == \"0\"\nassert convert_to_binary(1) == \"1\"\nassert convert_to_binary(2) == \"10\"\nassert convert_to_binary(5) == \"101\"\nassert convert_to_binary(10) == \"1010\"\nassert convert_to_binary(255) == \"11111111\"",
+      "n_asserts": 6,
+      "prompt_style": "instruction",
+      "formatted_prompt": "Write a Python function `def convert_to_binary(number):` to solve the following task:\nImplement a function `convert_to_binary` that converts a non-negative integer to its binary representation as a string, using an iterative approach similar to the given code snippet. The function should handle edge cases such as zero and negative inputs.\nReturn only valid Python code inside a ```python``` code block.",
+      "base_pass_rate": 1.0,
+      "difficulty_bucket": "AZR_TRIVIAL",
+      "proposer_reward": 0.0,
+      "max_heldout_ngram_overlap": 0.0,
+      "max_heldout_ast_sim": 0.3
+    }
+  ],
+  "total_elapsed_sec": 3761.3
+}
