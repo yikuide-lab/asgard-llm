@@ -73,3 +73,9 @@ python3 mvk_gate1/run_gate3_scale_colab.py
 # 32B Safety Track (allenai/Olmo-3.1-32B-Think)
 GATE3_MODEL_ID=allenai/Olmo-3.1-32B-Think python3 mvk_gate1/run_gate3_scale_colab.py
 ```
+
+---
+
+## License
+
+This project is licensed under the **MIT + No Capture License (MITNC-1.1)** (`SPDX-License-Identifier: LicenseRef-MITNC-1.1`, Source-Available License) — see [LICENSE](LICENSE) and [the-shop/mitnc](https://github.com/the-shop/mitnc) for full terms.
