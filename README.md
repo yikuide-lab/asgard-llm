@@ -1,5 +1,9 @@
 # Asgard-LLM V3: Endosymbiotic Continual Self-Evolution Research & Engineering Suite
 
+<p align="center">
+  <img src="docs/asgard_llm_v3_poster.png" alt="Asgard-LLM V3 Overview Poster (MITNC-1.1)" width="640">
+</p>
+
 **Asgard-LLM V3** implements and empirically validates the **frozen-base + endosymbiotic continual-learning** paradigm across 3 core capabilities (**Active Foraging**, **Multi-Modal Digestion / Immunity / Sleep Consolidation**, and **Autonomous Meta-Evolution**) from `Gate 0` through `Gate 2E`, `Pillar 3 (L1-V2 / L3-V1 / L3-V2)`, and `Gate 3 (7.3B Pilot)`.
 
 - **Master Scorecard**: [ASGARD_V3_RESEARCH_SUMMARY.md](ASGARD_V3_RESEARCH_SUMMARY.md)
@@ -42,7 +46,8 @@ asgard_llm_v3/
 ├── README.md                                 # Overview & quick-start verification
 ├── ASGARD_V3_RESEARCH_SUMMARY.md             # Concise master scorecard & breakthrough index
 ├── docs/
-│   └── ASGARD_LLM_V3_WHITEPAPER.md           # Full publication-grade technical whitepaper
+│   ├── ASGARD_LLM_V3_WHITEPAPER.md           # Full publication-grade technical whitepaper
+│   └── asgard_llm_v3_poster.png              # Project overview & empirical highlights poster
 ├── scripts/
 │   └── verify_asgard_v3.py                   # Unified local verification & SHA-256 manifest audit
 ├── src/                                      # Core PyTorch / PEFT / Sandbox modules
