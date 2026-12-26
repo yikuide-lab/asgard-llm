@@ -1,0 +1,60 @@
+{
+  "model_id": "allenai/Olmo-3.1-32B-Think",
+  "gpu_name": "NVIDIA L4",
+  "gpu_total_gib": 22.03,
+  "compute_dtype": "torch.bfloat16",
+  "load_sec": 347.5,
+  "load_alloc_vram_gib": 17.48,
+  "g3_1_quant_report": {
+    "quantized_heavy_linears": 256,
+    "skipped_sensitive_linears": 65,
+    "nf4_logical_params_B": 29.528,
+    "bf16_params_B": 2.706,
+    "fp16_bf16_params_B": 2.706,
+    "bf16_only_params_B": 2.706,
+    "fp16_only_params_B": 0.0,
+    "approx_static_weight_gib": 20.16,
+    "skip_module_entry_count": 70
+  },
+  "g3_1_freeze_report": {
+    "trainable_lora_params": 44040192,
+    "frozen_deltanet_params": 0,
+    "frozen_visual_params": 0
+  },
+  "g3_2_mtp_concat_verify": {
+    "applicable": false
+  },
+  "g3_3_train_chunked_vib": {
+    "step_losses": [
+      1.4272,
+      1.4773,
+      1.5765
+    ],
+    "steps_elapsed_sec": 7.28,
+    "peak_train_vram_gib": 18.78,
+    "telemetry_before": {
+      "activation_erank": 56.94792699813843,
+      "mean_anisotropy": 0.546808147802949,
+      "deltanet_mean_out_norm": 0.0,
+      "plasmid_erank": 0.0,
+      "mtp_kl_mean": 0.0
+    },
+    "telemetry_after": {
+      "activation_erank": 56.94179821014404,
+      "mean_anisotropy": 0.5465183220803738,
+      "deltanet_mean_out_norm": 0.0,
+      "plasmid_erank": 13.41236999630928,
+      "mtp_kl_mean": 0.0
+    }
+  },
+  "g3_4_gate2b_surgery": {
+    "modules_surgeried": 128,
+    "surgery_elapsed_sec": 0.78,
+    "mean_frob_retained": 0.9955,
+    "median_anchor_cov_reduction": 18910.94,
+    "base_anchor_nll": 3.1733,
+    "pre_surgery_anchor_nll_delta": -0.0158,
+    "post_surgery_anchor_nll_delta": -0.0042
+  },
+  "total_elapsed_sec": 386.0
+}

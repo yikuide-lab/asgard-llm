@@ -1,0 +1,63 @@
+{
+  "model_id": "Qwen/Qwen3.8-27B",
+  "gpu_name": "Tesla T4",
+  "gpu_total_gib": 14.56,
+  "compute_dtype": "torch.float16",
+  "load_sec": 193.2,
+  "load_alloc_vram_gib": 11.31,
+  "g3_1_quant_report": {
+    "quantized_heavy_linears": 208,
+    "skipped_sensitive_linears": 367,
+    "nf4_logical_params_B": 17.784,
+    "bf16_params_B": 9.573,
+    "approx_static_weight_gib": 26.94,
+    "mtp_sidecar_loaded_bf16": true,
+    "skip_module_entry_count": 372
+  },
+  "g3_1_freeze_report": {
+    "trainable_lora_params": 25952256,
+    "frozen_deltanet_params": 5562051072,
+    "frozen_visual_params": 460730096
+  },
+  "g3_2_mtp_concat_verify": {
+    "kl_emb_hidden": 0.414819,
+    "kl_hidden_emb": 13.405352,
+    "selected_order": "emb_hidden",
+    "separation_ratio": 32.316,
+    "loaded_from_checkpoint": true,
+    "applicable": true
+  },
+  "g3_3_train_chunked_vib": {
+    "step_losses": [
+      0.5716,
+      0.6639,
+      0.8504
+    ],
+    "steps_elapsed_sec": 30.95,
+    "peak_train_vram_gib": 13.1,
+    "telemetry_before": {
+      "activation_erank": 58.12027168273926,
+      "mean_anisotropy": 0.28820644272491336,
+      "deltanet_mean_out_norm": 26.93447971343994,
+      "plasmid_erank": 0.0,
+      "mtp_kl_mean": 0.6132168664651758
+    },
+    "telemetry_after": {
+      "activation_erank": 58.12043380737305,
+      "mean_anisotropy": 0.28821994457393885,
+      "deltanet_mean_out_norm": 26.932637572288513,
+      "plasmid_erank": 13.314450812339782,
+      "mtp_kl_mean": 0.6128868986578548
+    }
+  },
+  "g3_4_gate2b_surgery": {
+    "modules_surgeried": 80,
+    "surgery_elapsed_sec": 0.53,
+    "mean_frob_retained": 0.9971,
+    "median_anchor_cov_reduction": 34635.95,
+    "base_anchor_nll": 2.0461,
+    "pre_surgery_anchor_nll_delta": -0.0016,
+    "post_surgery_anchor_nll_delta": -0.0012
+  },
+  "total_elapsed_sec": 373.3
+}

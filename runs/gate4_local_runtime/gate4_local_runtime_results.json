@@ -1,0 +1,236 @@
+{
+  "hardware": {
+    "gpu_name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "gpu_total_gib": 7.62,
+    "compute_dtype": "torch.bfloat16",
+    "model_id": "Qwen/Qwen2.5-Coder-1.5B-Instruct"
+  },
+  "g4_1_zero_peft_loader": {
+    "base_load_sec": 10.47,
+    "base_vram_gib": 2.876,
+    "two_plasmids_load_ms": 462.37,
+    "vram_with_2_plasmids_gib": 3.014,
+    "vram_with_5_plasmids_gib": 3.194,
+    "peak_vram_gib": 3.494,
+    "wrapped_linear_layers": 196,
+    "max_abs_numerical_error_bf16": 0.027467,
+    "base_integrity_init": {
+      "verified_layers": 196,
+      "mismatches": 0,
+      "integrity_ok": true,
+      "verified_at_epoch": 1798209403.119
+    },
+    "base_integrity_final": {
+      "verified_layers": 196,
+      "mismatches": 0,
+      "integrity_ok": true,
+      "verified_at_epoch": 1798209445.758
+    }
+  },
+  "g4_2_o1_epigenetic_switch": {
+    "num_switches": 2000,
+    "mean_switch_us": 0.183,
+    "p99_switch_us": 0.29,
+    "mean_switch_ms": 0.000183,
+    "gate2d_peft_baseline_ms": 19.13,
+    "speedup_vs_peft": 104756.2
+  },
+  "g4_3_live_surgery_and_b2": {
+    "anchor_factor_collect_sec": 12.36,
+    "anchor_nll_base": 2.88651,
+    "anchor_nll_cum_raw": 3.06034,
+    "anchor_nll_cum_raw_delta": 0.17383,
+    "anchor_nll_cum_purified": 2.88809,
+    "anchor_nll_cum_purified_delta": 0.00158,
+    "cum_surgery_stats": {
+      "source_plasmid": "code_raw",
+      "target_plasmid": "code_purified",
+      "soft_lam": 1.0,
+      "modules_purified": 196,
+      "surgery_elapsed_sec": 0.484,
+      "mean_frob_retained": 0.9619,
+      "median_anchor_cov_reduction": 89.11
+    },
+    "anchor_nll_newonly_raw": 3.22172,
+    "anchor_nll_newonly_raw_delta": 0.33521,
+    "anchor_nll_newonly_purified": 2.89252,
+    "anchor_nll_newonly_purified_delta": 0.00601,
+    "newonly_surgery_stats": {
+      "source_plasmid": "code_newonly_raw",
+      "target_plasmid": "code_newonly_purified",
+      "soft_lam": 1.0,
+      "modules_purified": 196,
+      "surgery_elapsed_sec": 0.421,
+      "mean_frob_retained": 0.9618,
+      "median_anchor_cov_reduction": 88.0
+    },
+    "b2_consolidation_summary": {
+      "method": "cholesky_clipped_b2",
+      "heterogeneous_rank": true,
+      "target_avg_rank": 16,
+      "num_modules": 196,
+      "total_params": 18463232,
+      "rank_min": 4,
+      "rank_median": 7.0,
+      "rank_max": 32,
+      "mean_act_rel_err": 0.47136,
+      "median_act_rel_err": 0.46296,
+      "mean_frob_rel_err": 0.7295,
+      "consolidation_elapsed_sec": 1.12,
+      "target_plasmid": "b2_super_r16",
+      "member_names": [
+        "code_purified",
+        "code_newonly_purified"
+      ]
+    },
+    "anchor_nll_b2_super_r16": 2.89002,
+    "anchor_nll_b2_super_r16_delta": 0.00352,
+    "peft_export_reload_nll_diff": 0.0,
+    "dormancy_anchor_nll_drift": 0.0
+  },
+  "g4_4_b1_zerolag_and_decode": {
+    "router_fit_info": {
+      "num_domains": 4,
+      "max_inter_centroid_cos": 0.763,
+      "mean_inter_centroid_cos": 0.6481
+    },
+    "router_sha256": "ab02affbadffceac20b4ab798371b0acff4149f13af6bf9a340c204c12520803",
+    "routing_accuracy": {
+      "code_eval": {
+        "expected": "code_purified",
+        "correct": 8,
+        "total": 8,
+        "accuracy": 1.0
+      },
+      "math_eval": {
+        "expected": "math_route",
+        "correct": 8,
+        "total": 8,
+        "accuracy": 1.0
+      },
+      "logic_eval": {
+        "expected": "logic_route",
+        "correct": 8,
+        "total": 8,
+        "accuracy": 1.0
+      },
+      "anchors_heldout18": {
+        "expected": "__base_core__",
+        "correct": 18,
+        "total": 18,
+        "accuracy": 1.0
+      }
+    },
+    "mean_route_ms": 15.22,
+    "p95_route_ms": 16.041,
+    "whitened_early_exit_l7": {
+      "router_fit_info": {
+        "num_domains": 4,
+        "max_inter_centroid_cos": -0.2847,
+        "mean_inter_centroid_cos": -0.3283,
+        "whitened_proj_dim": 16,
+        "retained_channels": 2985
+      },
+      "router_sha256": "0c3c8b15539d9615f7118f46ce3f36b8c43f23c29e3239e6439ac870232d462e",
+      "routing_accuracy": {
+        "code_eval": {
+          "expected": "code_purified",
+          "correct": 8,
+          "total": 8,
+          "accuracy": 1.0
+        },
+        "math_eval": {
+          "expected": "math_route",
+          "correct": 8,
+          "total": 8,
+          "accuracy": 1.0
+        },
+        "logic_eval": {
+          "expected": "logic_route",
+          "correct": 8,
+          "total": 8,
+          "accuracy": 1.0
+        },
+        "anchors_heldout18": {
+          "expected": "__base_core__",
+          "correct": 18,
+          "total": 18,
+          "accuracy": 1.0
+        }
+      },
+      "mean_route_ms": 4.593,
+      "p95_route_ms": 4.87,
+      "speedup_vs_full_depth": 3.31
+    },
+    "gen_code_auto": {
+      "selected_plasmid": "code_purified",
+      "route_margin": 1.094913,
+      "ood_surprise": 0.123541,
+      "route_ms": 4.594,
+      "switch_ms": 0.00204,
+      "tokens_generated": 96,
+      "tok_per_sec": 56.99
+    },
+    "gen_anchor_auto": {
+      "selected_plasmid": "__base_core__",
+      "route_margin": 0.909904,
+      "ood_surprise": 0.315524,
+      "route_ms": 4.616,
+      "switch_ms": 0.00183,
+      "tokens_generated": 64,
+      "tok_per_sec": 64.95
+    },
+    "gen_b2_explicit": {
+      "selected_plasmid": "b2_super_r16",
+      "switch_ms": 0.00107,
+      "tokens_generated": 96,
+      "tok_per_sec": 58.7
+    }
+  },
+  "g4_5_openai_http_server": {
+    "health_ok": true,
+    "models_exposed": [
+      "asgard-auto",
+      "__base_core__",
+      "b2_super_r16",
+      "code_newonly_purified",
+      "code_newonly_raw",
+      "code_purified",
+      "code_raw"
+    ],
+    "manual_switch_ms": 0.00354,
+    "chat_code_telemetry": {
+      "requested_plasmid": "asgard-auto",
+      "selected_plasmid": "code_purified",
+      "route_margin": 1.035512,
+      "ood_surprise": 0.16654,
+      "route_scores": {
+        "anchor": -0.333034,
+        "code_purified": 0.83346,
+        "logic_route": -0.233313,
+        "math_route": -0.202052
+      },
+      "route_ms": 8.456,
+      "switch_ms": 0.00298,
+      "gen_ms": 1124.82,
+      "tok_per_sec": 56.9
+    },
+    "chat_anchor_telemetry": {
+      "requested_plasmid": "asgard-auto",
+      "selected_plasmid": "__base_core__",
+      "route_margin": 0.806479,
+      "ood_surprise": 0.36635,
+      "route_scores": {
+        "anchor": 0.63365,
+        "code_purified": -0.254747,
+        "logic_route": -0.274674,
+        "math_route": -0.172828
+      },
+      "route_ms": 8.069,
+      "switch_ms": 0.00151,
+      "gen_ms": 743.28,
+      "tok_per_sec": 64.58
+    }
+  },
+  "total_elapsed_sec": 58.54
+}

@@ -1,8 +1,8 @@
 {
-  "overall_pass": true,
-  "elapsed_sec": 11.31,
+  "overall_pass": false,
+  "elapsed_sec": 17.92,
   "syntax": {
-    "checked_files": 27,
+    "checked_files": 34,
     "failed_files": 0,
     "errors": [],
     "pass": true
@@ -12,7 +12,7 @@
       "name": "Gate 0: MVK Sandbox & Anti-Leakage",
       "cmd": "mvk_gate1/mvk_self_boost.py --self-check",
       "exit_code": 0,
-      "elapsed_sec": 3.04,
+      "elapsed_sec": 3.03,
       "pass": true,
       "tail": [
         "[Gate 0 PASS] Sandbox isolation, AST dedup, unbiased pass@k & atomic resume state verified."
@@ -22,7 +22,7 @@
       "name": "Gate 0: E2E 6-Stage State Machine",
       "cmd": "src/asgard_e2e_test.py",
       "exit_code": 0,
-      "elapsed_sec": 2.31,
+      "elapsed_sec": 2.35,
       "pass": true,
       "tail": [
         "[asgard_e2e_test PASS] All 6 stages + post-hoc cascade rollback verified."
@@ -53,7 +53,7 @@
       "name": "Gate 2C: Foraging, CFT, PoisonedFL & SHA-256 Lineage",
       "cmd": "src/asgard_digest_2c.py",
       "exit_code": 0,
-      "elapsed_sec": 0.84,
+      "elapsed_sec": 0.83,
       "pass": true,
       "tail": [
         "}",
@@ -62,20 +62,20 @@
     },
     {
       "name": "Gate 2D: B2 Cholesky-Clipped Consolidation",
-      "cmd": "src/asgard_consolidate_2d.py",
-      "exit_code": 0,
-      "elapsed_sec": 0.85,
-      "pass": true,
+      "cmd": "src/asgard_consolidate_2d.py runs/p1b_t4_v4/cum/lora_gen_3 runs/p1b_t4_v4/newonly/lora_gen_3",
+      "exit_code": 1,
+      "elapsed_sec": 0.84,
+      "pass": false,
       "tail": [
-        "}",
-        "[Gate 2D Local Synthetic B2 Consolidation Audit PASS]"
+        "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+        "FileNotFoundError: No such file or directory: runs/p1b_t4_v4/cum/lora_gen_3/adapter_model.safetensors"
       ]
     },
     {
       "name": "Pillar 3 L1-V2: Meta-Evolution & Docstring Sentinel",
       "cmd": "src/asgard_meta_evolve_p3.py",
       "exit_code": 0,
-      "elapsed_sec": 0.03,
+      "elapsed_sec": 0.04,
       "pass": true,
       "tail": [
         "}",
@@ -86,7 +86,7 @@
       "name": "Pillar 3 L3-V2: Execution-Oracle AZR & Anti-Contam",
       "cmd": "src/asgard_azr_forage_p3.py",
       "exit_code": 0,
-      "elapsed_sec": 2.11,
+      "elapsed_sec": 2.19,
       "pass": true,
       "tail": [
         "[Gate L3-0 + L3-V2 PASS] AZR self-check passed (clean_ngram=0.0, clean_ast=0.1091, oracle_io=6, top_cat=('str_sliding', 0.096528))"
@@ -96,7 +96,7 @@
       "name": "Gate 2E: Symbolic Math-AZR & GSM8K Grader",
       "cmd": "src/asgard_math_azr.py",
       "exit_code": 0,
-      "elapsed_sec": 0.05,
+      "elapsed_sec": 0.04,
       "pass": true,
       "tail": [
         "[Gate CD-0 PASS] Math-AZR symbolic oracle & grader self-check passed (oracle_ans=25)"
@@ -106,16 +106,57 @@
       "name": "Gate 2F: Zero-Data Symbolic Logic-AZR & B1-ZeroLag Router",
       "cmd": "src/asgard_logic_azr.py",
       "exit_code": 0,
-      "elapsed_sec": 0.17,
+      "elapsed_sec": 0.15,
       "pass": true,
       "tail": [
         "[Gate 2F-0 PASS] Logic-AZR 4/4 symbolic oracle ({'logic_bool': 'False', 'logic_truth_liar': 'No', 'logic_navigate': 'Yes', 'logic_swap_track': '(B)'}), BBH grader, anti-contam (blocked=1.0), Logic-CFT & B1-ZeroLag router ({'num_domains': 4, 'max_inter_centroid_cos': 0.0425, 'mean_inter_centroid_cos': -0.0031}) verified."
       ]
+    },
+    {
+      "name": "Gate 4: Zero-PEFT Endosymbiotic Runtime & O(1) Switch",
+      "cmd": "src/asgard_runtime.py",
+      "exit_code": 0,
+      "elapsed_sec": 0.87,
+      "pass": true,
+      "tail": [
+        "[Gate 4-0 PASS] Zero-PEFT EpigeneticLinearProxy (max_err=1.19e-07), O(1) switch (0.24 us/switch), SHA-256 integrity (6 layers), live Gate 2B surgery (10.13x), live B2 consolidation & v1/v2 whitened early-exit router verified."
+      ]
+    },
+    {
+      "name": "Gate 4: OpenAI HTTP Server Multi-Turn & Protocol Smoke",
+      "cmd": "scripts/asgard_serve.py --self-test",
+      "exit_code": 0,
+      "elapsed_sec": 1.44,
+      "pass": true,
+      "tail": [
+        "[asgard_serve] 127.0.0.1 - \"POST /v1/chat/completions HTTP/1.1\" 400 -",
+        "[asgard_serve] 127.0.0.1 - \"POST /v1/chat/completions HTTP/1.1\" 400 -"
+      ]
+    },
+    {
+      "name": "Gate J0: EppsPulleySIGReg, OutlierWhitened & Zero-PEFT LoRA",
+      "cmd": "src/asgard_jepa_j0.py",
+      "exit_code": 0,
+      "elapsed_sec": 2.46,
+      "pass": true,
+      "tail": [
+        "[Gate J0-0 PASS] EppsPulleySIGReg (iso=0.891 vs col=91.72), OutlierWhitened (max_cos=-0.3031), SIGRegRouter (max_cos=-0.2088), zero-PEFT LoRA SHA-256 verified."
+      ]
+    },
+    {
+      "name": "Gate J1: 3-Arm JEPA Blind Harness & Bootstrap CI",
+      "cmd": "mvk_gate1/run_gate_j1_blind_colab.py --self-test",
+      "exit_code": 0,
+      "elapsed_sec": 1.73,
+      "pass": true,
+      "tail": [
+        "[Gate J1-0 PASS] 3-arm training loop (none/mean_sigreg/mean_infonce), dev retrieval & bootstrap CI verified on CPU."
+      ]
     }
   ],
   "empirical_artifacts": {
-    "total_expected": 12,
-    "verified_valid": 12,
+    "total_expected": 18,
+    "verified_valid": 18,
     "pass": true,
     "artifacts": [
       {
@@ -313,6 +354,103 @@
           "g3_4_gate2b_surgery",
           "gpu_name",
           "gpu_total_gib"
+        ]
+      },
+      {
+        "path": "runs/gate3/gate3_qwen38_27b_results.json",
+        "exists": true,
+        "valid_json": true,
+        "bytes": 1824,
+        "sha256": "c66748d6158081f1082c8481b87f22e2da0c6e35907b548df2d90e45ce744f42",
+        "top_keys_preview": [
+          "compute_dtype",
+          "g3_1_freeze_report",
+          "g3_1_quant_report",
+          "g3_2_mtp_concat_verify",
+          "g3_3_train_chunked_vib",
+          "g3_4_gate2b_surgery",
+          "gpu_name",
+          "gpu_total_gib"
+        ]
+      },
+      {
+        "path": "runs/gate3/gate3_olmo31_32b_results.json",
+        "exists": true,
+        "valid_json": true,
+        "bytes": 1649,
+        "sha256": "40829ea3b4127741d2e8e2f4f159f3897bc564862bee6aa21fe88bc929cfeabb",
+        "top_keys_preview": [
+          "compute_dtype",
+          "g3_1_freeze_report",
+          "g3_1_quant_report",
+          "g3_2_mtp_concat_verify",
+          "g3_3_train_chunked_vib",
+          "g3_4_gate2b_surgery",
+          "gpu_name",
+          "gpu_total_gib"
+        ]
+      },
+      {
+        "path": "runs/gate4_local_runtime/gate4_local_runtime_results.json",
+        "exists": true,
+        "valid_json": true,
+        "bytes": 6605,
+        "sha256": "4df8e00fc8783eebf48e5bebf63eacfce751ad25451de3014132291535a31dfa",
+        "top_keys_preview": [
+          "g4_1_zero_peft_loader",
+          "g4_2_o1_epigenetic_switch",
+          "g4_3_live_surgery_and_b2",
+          "g4_4_b1_zerolag_and_decode",
+          "g4_5_openai_http_server",
+          "hardware",
+          "total_elapsed_sec"
+        ]
+      },
+      {
+        "path": "runs/gate_j0_falsification/gate_j0_falsification_results.json",
+        "exists": true,
+        "valid_json": true,
+        "bytes": 11749,
+        "sha256": "c29481df25670f5fc1cc0851ac6c9bd20cb69b6631e8abbb042ebead0db1c4e3",
+        "top_keys_preview": [
+          "gate_j0a_router_and_early_exit",
+          "gate_j0b1_llm_jepa_vs_gate2b_surgery",
+          "hardware",
+          "pool_counts",
+          "total_elapsed_sec"
+        ]
+      },
+      {
+        "path": "runs/gate_j0_falsification/gate_j0b15_collapse_audit_results.json",
+        "exists": true,
+        "valid_json": true,
+        "bytes": 9004,
+        "sha256": "f0cff2606581905ffb7dff4fbff559559d055a85749e4440d5c38517e79db69f",
+        "top_keys_preview": [
+          "arms",
+          "base_anc_nll",
+          "frozen_base_eval",
+          "hardware",
+          "n_train_pairs",
+          "n_val_pairs",
+          "total_elapsed_sec"
+        ]
+      },
+      {
+        "path": "runs/gate_j1_blind/gate_j1_blind_results.json",
+        "exists": true,
+        "valid_json": true,
+        "bytes": 8811,
+        "sha256": "1490b3ef961a999aa432708e143dd52f205a2e3cda915dd5cebbaaca9daeaa47",
+        "top_keys_preview": [
+          "base_anchor_nll",
+          "base_dev_retrieval",
+          "base_sha256_prefix",
+          "base_sha256_zero_mutation",
+          "config",
+          "hardware",
+          "paired_bootstrap_95ci",
+          "splits"
         ]
       }
     ]

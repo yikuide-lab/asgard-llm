@@ -195,6 +195,25 @@ class Qwen38TelemetryHooks:
         self.handles.clear()
 
 
+def _safe_module_exec_device(mod: nn.Module, fallback: torch.device) -> torch.device:
+    """
+    @brief Resolve a module's real execution device, safely handling accelerate meta-offloaded modules.
+    @param mod [IN] Target PyTorch module (possibly carrying an accelerate `_hf_hook`).
+    @param fallback [IN] Non-meta fallback device (e.g. `cuda:0` or `cpu`).
+    @invariant Never returns `torch.device('meta')`.
+    """
+    hook = getattr(mod, "_hf_hook", None)
+    if hook is not None and getattr(hook, "execution_device", None) is not None:
+        ed = hook.execution_device
+        dev = torch.device(ed) if not isinstance(ed, torch.device) else ed
+        if dev.type != "meta":
+            return dev
+    for p in mod.parameters():
+        if p.device.type != "meta":
+            return p.device
+    return fallback
+
+
 class _Qwen35OffsetRMSNorm(nn.Module):
     def __init__(self, hidden_size: int, eps: float = 1e-6):
         super().__init__()
@@ -273,19 +292,32 @@ class Qwen38MTPSidecar(nn.Module):
             return 0.0
         dev, dt = self.fc.weight.device, self.fc.weight.dtype
         h_t = pre_norm_hidden[:, :-2, :].to(device=dev, dtype=dt)
-        emb_next = embed_tokens(input_ids[:, 1:-1].to(embed_tokens.weight.device)).to(device=dev, dtype=dt)
+        emb_dev = _safe_module_exec_device(embed_tokens, dev)
+        emb_next = embed_tokens(input_ids[:, 1:-1].to(emb_dev)).to(device=dev, dtype=dt)
         n_emb = self.pre_fc_norm_embedding(emb_next)
         n_hid = self.pre_fc_norm_hidden(h_t)
         cat_in = torch.cat([n_emb, n_hid], dim=-1) if concat_order == "emb_hidden" else torch.cat([n_hid, n_emb], dim=-1)
         fused = self.fc(cat_in)
 
         t_mtp = fused.shape[1]
-        pos_ids = torch.arange(1, 1 + t_mtp, device=dev, dtype=torch.long).unsqueeze(0).expand(bsz, -1)
-        pos_emb = rotary_emb(fused, pos_ids)
+        rot_bufs = list(rotary_emb.buffers())
+        rot_dev = rot_bufs[0].device if (rot_bufs and rot_bufs[0].device.type != "meta") else dev
+        fused_rot = fused.to(device=rot_dev)
+        pos_ids_2d = torch.arange(1, 1 + t_mtp, device=rot_dev, dtype=torch.long).unsqueeze(0).expand(bsz, -1)
+        # Qwen3.5/3.8 MRoPE expects 3D position_ids [3, B, T]; fall back to 2D [B, T] for standard RoPE hosts
+        pos_ids_3d = pos_ids_2d.unsqueeze(0).expand(3, -1, -1)
+        try:
+            pos_emb = rotary_emb(fused_rot, pos_ids_3d)
+            layer_pos_ids = pos_ids_3d.to(device=dev)
+        except Exception:
+            pos_emb = rotary_emb(fused_rot, pos_ids_2d)
+            layer_pos_ids = pos_ids_2d.to(device=dev)
+        pos_emb = tuple(p.to(device=dev, dtype=dt) for p in pos_emb)
         causal_mask = torch.triu(torch.full((t_mtp, t_mtp), float("-inf"), device=dev, dtype=dt), diagonal=1).unsqueeze(0).unsqueeze(0)
-        out = self.layer0(fused, attention_mask=causal_mask, position_ids=pos_ids, position_embeddings=pos_emb)
+        out = self.layer0(fused, attention_mask=causal_mask, position_ids=layer_pos_ids, position_embeddings=pos_emb)
         mtp_h = self.norm(out[0] if isinstance(out, tuple) else out)
-        mtp_logits = lm_head(mtp_h.to(lm_head.weight.device))
+        lm_dev = _safe_module_exec_device(lm_head, dev)
+        mtp_logits = lm_head(mtp_h.to(lm_dev))
 
         log_p_main = F.log_softmax(main_logits[:, 1:-1, :].to(device=mtp_logits.device, dtype=torch.float32), dim=-1)
         log_p_mtp = F.log_softmax(mtp_logits.float(), dim=-1)
@@ -310,6 +342,7 @@ class Qwen38MTPSidecar(nn.Module):
             input_ids, attention_mask, pre_norm_hidden, main_logits, embed_tokens, lm_head, rotary_emb, concat_order="hidden_emb"
         )
         winner = "emb_hidden" if kl_eh <= kl_he else "hidden_emb"
+        self.preferred_concat_order = winner
         ratio = max(kl_eh, kl_he) / max(min(kl_eh, kl_he), 1e-8)
         return {
             "kl_emb_hidden": round(kl_eh, 6),
@@ -352,7 +385,8 @@ class Qwen38AsgardHost(nn.Module):
 
         self.mtp_sidecar: Optional[Qwen38MTPSidecar] = None
         if cfg.load_mtp_sidecar:
-            first_dev = next(self.lang_model.parameters()).device
+            fallback_dev = torch.device("cuda:0") if torch.cuda.is_available() else torch.device("cpu")
+            first_dev = _safe_module_exec_device(self.lang_model, fallback_dev)
             sidecar = Qwen38MTPSidecar(self.lang_model, self.text_config)
             if preloaded_base_model is None:
                 self.mtp_sidecar = sidecar if sidecar.load_from_hf_checkpoint(cfg.model_id, first_dev, cfg.torch_dtype) else None
@@ -502,15 +536,18 @@ class Qwen38AsgardHost(nn.Module):
         self.hooks.enabled = True
         mtp_kls: List[float] = []
         try:
-            first_dev = next(self.lang_model.parameters()).device
+            fallback_dev = torch.device("cuda:0") if torch.cuda.is_available() else torch.device("cpu")
+            first_dev = _safe_module_exec_device(self.lang_model, fallback_dev)
             for batch in anchor_batches:
                 ids, mask = batch["input_ids"].to(first_dev), batch["attention_mask"].to(first_dev)
                 self.hooks.current_mask = mask
                 out = self.peft_model(input_ids=ids, attention_mask=mask, use_cache=False)
                 if self.mtp_sidecar is not None and self.hooks.last_pre_norm_hidden is not None:
+                    order_use = getattr(self.mtp_sidecar, "preferred_concat_order", "emb_hidden")
                     mtp_kls.append(self.mtp_sidecar.compute_aligned_mtp_kl(
                         ids, mask, self.hooks.last_pre_norm_hidden, out.logits,
                         self.lang_model.embed_tokens, self.peft_model.get_output_embeddings(), self.lang_model.rotary_emb,
+                        concat_order=order_use,
                     ))
         finally:
             self.hooks.enabled = False

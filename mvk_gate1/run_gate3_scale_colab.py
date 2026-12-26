@@ -25,7 +25,7 @@ from typing import Any, Dict, List
 
 import torch
 import torch.nn.functional as F
-from transformers import AutoTokenizer
+from transformers import AutoConfig, AutoTokenizer
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 REPO_ROOT = SCRIPT_DIR.parent
@@ -34,7 +34,7 @@ sys.path.insert(0, str(SRC_DIR))
 sys.path.insert(0, str(SCRIPT_DIR))
 
 from asgard_purify_2b import AnchorSubspaceCollector  # noqa: E402
-from asgard_qwen38_host import Qwen38HostConfig  # noqa: E402
+from asgard_qwen38_host import Qwen38HostConfig, _safe_module_exec_device  # noqa: E402
 from asgard_qwen38_qlora import (  # noqa: E402
     Qwen38QLoRAConfig,
     load_safe_qlora_qwen38_host,
@@ -80,20 +80,31 @@ def main() -> None:
         model_id = "Qwen/Qwen2.5-Coder-1.5B-Instruct"
 
     is_qwen38 = "Qwen3.8" in model_id or "Qwen3.5" in model_id
-    print(f"[Gate 3] Selected real host model: {model_id} (is_qwen38={is_qwen38})", flush=True)
+    cfg_meta = AutoConfig.from_pretrained(model_id)
+    tc_meta = getattr(cfg_meta, "text_config", cfg_meta)
+    n_layers = int(getattr(tc_meta, "num_hidden_layers", 32))
+    offload_dn = bool(is_qwen38 and total_gib < 36.0)
+    offload_io = bool((not is_qwen38) and n_layers >= 48 and total_gib < 36.0)
+    tight_vram = offload_dn or offload_io
+    print(
+        f"[Gate 3] Selected real host model: {model_id} (is_qwen38={is_qwen38}, n_layers={n_layers}, "
+        f"offload_dn={offload_dn}, offload_io={offload_io})",
+        flush=True,
+    )
 
     tok = AutoTokenizer.from_pretrained(model_id)
     if tok.pad_token_id is None:
         tok.pad_token = tok.eos_token
 
-    anchors = default_anchors()[:16]
-    anc_batches = make_batches(tok, anchors, bs=2, max_len=192)
+    anchors = default_anchors()[: (8 if tight_vram else 16)]
+    anc_batches = make_batches(tok, anchors, bs=1 if tight_vram else 2, max_len=128 if tight_vram else 192)
 
     # =========================================================================
     # Contract G3-1: Selective QLoRA Load + Quantization & Freeze Invariants
     # =========================================================================
     torch.cuda.reset_peak_memory_stats()
     t_load = time.time()
+    probe_full = (15, 31, 47, 63) if n_layers >= 64 else (7, 15, 23, 31)
     qlora_cfg = Qwen38QLoRAConfig(
         model_id=model_id,
         bnb_4bit_quant_type="nf4",
@@ -102,8 +113,10 @@ def main() -> None:
         skip_kv_proj=False,
         skip_mtp=True,
         offload_visual_to_cpu=is_qwen38,
+        offload_deltanet_to_cpu=offload_dn,
+        offload_io_to_cpu=offload_io,
         device_map="auto",
-        max_memory={0: f"{int(total_gib - 3)}GiB", "cpu": "64GiB"} if total_gib >= 20.0 else None,
+        max_memory={0: f"{int(total_gib - 3)}GiB", "cpu": "64GiB"} if (total_gib >= 20.0 and not tight_vram) else None,
         attn_implementation="sdpa",
     )
     host_cfg = Qwen38HostConfig(
@@ -111,7 +124,7 @@ def main() -> None:
         torch_dtype=compute_dtype,
         lora_r=16,
         include_ffn_up_gate=False,
-        probe_full_attn_layers=(15, 31, 47, 63) if is_qwen38 else (7, 15, 23, 31),
+        probe_full_attn_layers=probe_full,
         probe_deltanet_layers=(14, 30, 46, 62) if is_qwen38 else (),
         max_probe_tokens=256,
         enable_gradient_checkpointing=True,
@@ -127,7 +140,7 @@ def main() -> None:
     # Contract G3-2: Real mtp.fc Concat-Order 1-Step Self-Consistency Check
     # =========================================================================
     mtp_verify: Dict[str, Any] = {"applicable": False}
-    first_dev = next(host.lang_model.parameters()).device
+    first_dev = _safe_module_exec_device(host.lang_model, torch.device("cuda:0"))
     if host.mtp_sidecar is not None:
         host.peft_model.eval()
         host.hooks.reset()
@@ -145,9 +158,16 @@ def main() -> None:
                 host.lang_model.embed_tokens, host.peft_model.get_output_embeddings(), host.lang_model.rotary_emb,
             )
             mtp_verify["applicable"] = True
+            del out0, ids0, mask0
         host.hooks.enabled = False
         host.hooks.current_mask = None
+        host.hooks.reset()
         print(f"[G3-2 MTP Concat Audit] {mtp_verify}", flush=True)
+        if offload_dn:
+            # Free ~0.8 GiB MTP VRAM + G3-2 logits cache before G3-3 on 15 GiB T4
+            host.mtp_sidecar.to("cpu")
+            gc.collect()
+            torch.cuda.empty_cache()
     else:
         print(f"[G3-2 MTP Concat Audit] Not applicable / no mtp.* weights on {model_id}", flush=True)
 
@@ -155,8 +175,8 @@ def main() -> None:
     # Contract G3-3: Telemetry + Real 1-Step QLoRA Forward/Backward + ChunkedVIB Peak VRAM
     # =========================================================================
     with host.peft_model.disable_adapter():
-        base_anchor_nll = compute_anchor_nll(host.peft_model, tok, anchors, 256, first_dev)
-    tel_before = host.collect_anchor_telemetry(anc_batches[:4])
+        base_anchor_nll = compute_anchor_nll(host.peft_model, tok, anchors, 128 if tight_vram else 256, first_dev)
+    tel_before = host.collect_anchor_telemetry(anc_batches[: (2 if tight_vram else 4)])
     print(f"[G3-3 Telemetry Before] base_anc_nll={base_anchor_nll:.4f} | tel={tel_before}", flush=True)
 
     # Real 3-step QLoRA training with ChunkedVIBReadoutLoss on real coding prompts to exercise backward + surgery
@@ -165,8 +185,14 @@ def main() -> None:
         "Write a Python function `fib(n)` returning the n-th Fibonacci number.\n```python\ndef fib(n):\n    a, b = 0, 1\n    for _ in range(n):\n        a, b = b, a + b\n    return a\n```",
         "Write a Python function `flatten(lst)` to flatten a nested list.\n```python\ndef flatten(lst):\n    out = []\n    for x in lst:\n        if isinstance(x, list): out.extend(flatten(x))\n        else: out.append(x)\n    return out\n```",
     ]
-    tr_batches = make_batches(tok, train_texts, bs=1, max_len=192)
-    lm_head_w = host.peft_model.get_output_embeddings().weight
+    tr_batches = make_batches(tok, train_texts, bs=1, max_len=128 if tight_vram else 192)
+    lm_head_mod = host.peft_model.get_output_embeddings()
+    lm_head_w = lm_head_mod.weight
+    if lm_head_w.device.type == "meta":
+        # Materialize real offloaded lm_head weight from accelerate CPU weights_map
+        lm_head_w = lm_head_mod._hf_hook.weights_map["weight"]
+    if lm_head_w.dtype == torch.float16 and lm_head_w.device.type == "cpu":
+        lm_head_w = lm_head_w.float()
 
     torch.cuda.reset_peak_memory_stats()
     host.peft_model.train()
@@ -182,12 +208,12 @@ def main() -> None:
         h_last = out.last_hidden_state[:, :-1, :].reshape(-1, host.hidden_size)
         tgt = ids[:, 1:].reshape(-1)
         valid = (mask[:, 1:].reshape(-1) > 0)
-        h_valid = h_last[valid]
-        tgt_valid = tgt[valid]
+        h_valid = h_last[valid].to(device=lm_head_w.device, dtype=lm_head_w.dtype)
+        tgt_valid = tgt[valid].to(device=lm_head_w.device)
         loss_val, _ce, _kl = ChunkedVIBReadoutLoss.apply(
             h_valid, tgt_valid, lm_head_w, None,
             None, None, None, None, None,
-            float(max(int(tgt_valid.numel()), 1)), 0.0, 1.0, 256, True,
+            float(max(int(tgt_valid.numel()), 1)), 0.0, 1.0, 64 if tight_vram else 256, True,
         )
         loss_val.backward()
         torch.nn.utils.clip_grad_norm_([p for p in host.peft_model.parameters() if p.requires_grad], 1.0)
@@ -201,17 +227,17 @@ def main() -> None:
     # Contract G3-4: Gate 2B Factorized Soft Null-Space Surgery on Scaled Host
     # =========================================================================
     host.peft_model.eval()
-    anc_nll_pre_surg = compute_anchor_nll(host.peft_model, tok, anchors, 256, first_dev)
+    anc_nll_pre_surg = compute_anchor_nll(host.peft_model, tok, anchors, 128 if tight_vram else 256, first_dev)
     with host.peft_model.disable_adapter():
         col = AnchorSubspaceCollector(host.peft_model, max_rank_k=64, max_tokens=512)
         col.attach()
-        anc_factors = col.collect(anc_batches[:4], device=first_dev)
+        anc_factors = col.collect(anc_batches[: (2 if tight_vram else 4)], device=first_dev)
         col.remove()
     t_surg = time.time()
     surg_map = host.sanitize_active_plasmid(anchor_factors=anc_factors, soft_lam=1.0)
     surg_sec = round(time.time() - t_surg, 2)
-    anc_nll_post_surg = compute_anchor_nll(host.peft_model, tok, anchors, 256, first_dev)
-    tel_after = host.collect_anchor_telemetry(anc_batches[:4])
+    anc_nll_post_surg = compute_anchor_nll(host.peft_model, tok, anchors, 128 if tight_vram else 256, first_dev)
+    tel_after = host.collect_anchor_telemetry(anc_batches[: (2 if tight_vram else 4)])
     frob_rets = [st.retained_energy_ratio for st in surg_map.values() if hasattr(st, "retained_energy_ratio")]
     cov_reds = [st.anchor_cov_reduction_factor for st in surg_map.values() if hasattr(st, "anchor_cov_reduction_factor")]
 

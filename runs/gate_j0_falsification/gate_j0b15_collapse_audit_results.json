@@ -1,0 +1,328 @@
+{
+  "hardware": {
+    "gpu_name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "gpu_total_gib": 7.62,
+    "dtype": "torch.bfloat16",
+    "model_id": "Qwen/Qwen2.5-Coder-1.5B-Instruct"
+  },
+  "n_train_pairs": 48,
+  "n_val_pairs": 16,
+  "base_anc_nll": 2.89452,
+  "frozen_base_eval": {
+    "val_ce_loss": 0.29845,
+    "last_token": {
+      "pos_cos": 0.4529,
+      "neg_cos": 0.43685,
+      "retrieval_margin": 0.01605,
+      "recall_at_1": 0.1562,
+      "rankme_p": 9.251,
+      "rankme_c": 10.472
+    },
+    "mean_pool": {
+      "pos_cos": 0.76382,
+      "neg_cos": 0.64476,
+      "retrieval_margin": 0.11906,
+      "recall_at_1": 0.7812,
+      "rankme_p": 10.669,
+      "rankme_c": 10.994
+    }
+  },
+  "arms": {
+    "arm_A_pure_ntp": {
+      "arm": "arm_A_pure_ntp",
+      "jepa_mode": "none",
+      "jepa_lambda": 0.0,
+      "sigreg_weight": 0.0,
+      "opt_steps": 72,
+      "jepa_batches": 0,
+      "train_sec": 30.15,
+      "peak_vram_gib": 4.304,
+      "final_train_ce": 0.0066,
+      "final_jepa_loss": null,
+      "pre_surgery": {
+        "val_ce_loss": 0.03891,
+        "last_token": {
+          "pos_cos": 0.47132,
+          "neg_cos": 0.46402,
+          "retrieval_margin": 0.0073,
+          "recall_at_1": 0.0938,
+          "rankme_p": 9.119,
+          "rankme_c": 10.393
+        },
+        "mean_pool": {
+          "pos_cos": 0.77646,
+          "neg_cos": 0.65049,
+          "retrieval_margin": 0.12597,
+          "recall_at_1": 0.8438,
+          "rankme_p": 10.829,
+          "rankme_c": 11.017
+        }
+      },
+      "post_surgery": {
+        "val_ce_loss": 0.02964,
+        "last_token": {
+          "pos_cos": 0.47463,
+          "neg_cos": 0.46407,
+          "retrieval_margin": 0.01056,
+          "recall_at_1": 0.0938,
+          "rankme_p": 9.225,
+          "rankme_c": 10.425
+        },
+        "mean_pool": {
+          "pos_cos": 0.76852,
+          "neg_cos": 0.64469,
+          "retrieval_margin": 0.12383,
+          "recall_at_1": 0.8438,
+          "rankme_p": 10.779,
+          "rankme_c": 11.052
+        }
+      },
+      "pre_surg_anc_nll_delta": 0.09668,
+      "post_surg_anc_nll_delta": 0.00058,
+      "surgery_sec": 0.456,
+      "surgery_stats": {
+        "modules_surgeried": 196,
+        "mean_frob_retained": 0.9596,
+        "median_anchor_cov_reduction": 102.42
+      },
+      "base_sha256_zero_mutation": true
+    },
+    "arm_B1_naive_last_lbd1": {
+      "arm": "arm_B1_naive_last_lbd1",
+      "jepa_mode": "naive_last",
+      "jepa_lambda": 1.0,
+      "sigreg_weight": 0.0,
+      "opt_steps": 72,
+      "jepa_batches": 36,
+      "train_sec": 41.82,
+      "peak_vram_gib": 4.308,
+      "final_train_ce": 0.001,
+      "final_jepa_loss": 0.001,
+      "pre_surgery": {
+        "val_ce_loss": 0.07865,
+        "last_token": {
+          "pos_cos": 0.99953,
+          "neg_cos": 0.99896,
+          "retrieval_margin": 0.00057,
+          "recall_at_1": 0.7188,
+          "rankme_p": 10.519,
+          "rankme_c": 10.557
+        },
+        "mean_pool": {
+          "pos_cos": 0.87241,
+          "neg_cos": 0.8179,
+          "retrieval_margin": 0.05451,
+          "recall_at_1": 0.7188,
+          "rankme_p": 11.011,
+          "rankme_c": 11.011
+        }
+      },
+      "post_surgery": {
+        "val_ce_loss": 0.05524,
+        "last_token": {
+          "pos_cos": 0.99876,
+          "neg_cos": 0.99792,
+          "retrieval_margin": 0.00084,
+          "recall_at_1": 0.6562,
+          "rankme_p": 10.324,
+          "rankme_c": 10.461
+        },
+        "mean_pool": {
+          "pos_cos": 0.8072,
+          "neg_cos": 0.71461,
+          "retrieval_margin": 0.09259,
+          "recall_at_1": 0.8125,
+          "rankme_p": 10.906,
+          "rankme_c": 11.161
+        }
+      },
+      "pre_surg_anc_nll_delta": 0.26522,
+      "post_surg_anc_nll_delta": 0.00288,
+      "surgery_sec": 0.476,
+      "surgery_stats": {
+        "modules_surgeried": 196,
+        "mean_frob_retained": 0.9563,
+        "median_anchor_cov_reduction": 120.68
+      },
+      "base_sha256_zero_mutation": true
+    },
+    "arm_B3_naive_last_lbd01": {
+      "arm": "arm_B3_naive_last_lbd01",
+      "jepa_mode": "naive_last",
+      "jepa_lambda": 0.1,
+      "sigreg_weight": 0.0,
+      "opt_steps": 72,
+      "jepa_batches": 36,
+      "train_sec": 42.25,
+      "peak_vram_gib": 4.308,
+      "final_train_ce": 0.0162,
+      "final_jepa_loss": 0.0104,
+      "pre_surgery": {
+        "val_ce_loss": 0.04395,
+        "last_token": {
+          "pos_cos": 0.9949,
+          "neg_cos": 0.99392,
+          "retrieval_margin": 0.00097,
+          "recall_at_1": 0.4375,
+          "rankme_p": 9.456,
+          "rankme_c": 10.572
+        },
+        "mean_pool": {
+          "pos_cos": 0.80776,
+          "neg_cos": 0.7002,
+          "retrieval_margin": 0.10757,
+          "recall_at_1": 0.9062,
+          "rankme_p": 10.83,
+          "rankme_c": 11.016
+        }
+      },
+      "post_surgery": {
+        "val_ce_loss": 0.0328,
+        "last_token": {
+          "pos_cos": 0.98666,
+          "neg_cos": 0.98476,
+          "retrieval_margin": 0.0019,
+          "recall_at_1": 0.25,
+          "rankme_p": 9.372,
+          "rankme_c": 10.468
+        },
+        "mean_pool": {
+          "pos_cos": 0.78653,
+          "neg_cos": 0.66982,
+          "retrieval_margin": 0.11671,
+          "recall_at_1": 0.875,
+          "rankme_p": 10.774,
+          "rankme_c": 11.066
+        }
+      },
+      "pre_surg_anc_nll_delta": 0.12976,
+      "post_surg_anc_nll_delta": 0.00063,
+      "surgery_sec": 0.445,
+      "surgery_stats": {
+        "modules_surgeried": 196,
+        "mean_frob_retained": 0.9591,
+        "median_anchor_cov_reduction": 104.93
+      },
+      "base_sha256_zero_mutation": true
+    },
+    "arm_B4_mean_sigreg": {
+      "arm": "arm_B4_mean_sigreg",
+      "jepa_mode": "mean_sigreg",
+      "jepa_lambda": 0.5,
+      "sigreg_weight": 0.15,
+      "opt_steps": 72,
+      "jepa_batches": 36,
+      "train_sec": 42.83,
+      "peak_vram_gib": 4.308,
+      "final_train_ce": 0.011,
+      "final_jepa_loss": 0.4178,
+      "pre_surgery": {
+        "val_ce_loss": 0.04737,
+        "last_token": {
+          "pos_cos": 0.81879,
+          "neg_cos": 0.23071,
+          "retrieval_margin": 0.58807,
+          "recall_at_1": 0.9375,
+          "rankme_p": 10.348,
+          "rankme_c": 10.033
+        },
+        "mean_pool": {
+          "pos_cos": 0.95284,
+          "neg_cos": 0.19181,
+          "retrieval_margin": 0.76103,
+          "recall_at_1": 1.0,
+          "rankme_p": 9.265,
+          "rankme_c": 9.446
+        }
+      },
+      "post_surgery": {
+        "val_ce_loss": 0.03261,
+        "last_token": {
+          "pos_cos": 0.73637,
+          "neg_cos": 0.26083,
+          "retrieval_margin": 0.47554,
+          "recall_at_1": 0.8125,
+          "rankme_p": 10.875,
+          "rankme_c": 10.324
+        },
+        "mean_pool": {
+          "pos_cos": 0.9284,
+          "neg_cos": 0.21625,
+          "retrieval_margin": 0.71215,
+          "recall_at_1": 1.0,
+          "rankme_p": 9.717,
+          "rankme_c": 9.874
+        }
+      },
+      "pre_surg_anc_nll_delta": 0.17712,
+      "post_surg_anc_nll_delta": -0.00031,
+      "surgery_sec": 0.461,
+      "surgery_stats": {
+        "modules_surgeried": 196,
+        "mean_frob_retained": 0.9551,
+        "median_anchor_cov_reduction": 166.28
+      },
+      "base_sha256_zero_mutation": true
+    },
+    "arm_B5_mean_infonce": {
+      "arm": "arm_B5_mean_infonce",
+      "jepa_mode": "mean_infonce",
+      "jepa_lambda": 0.5,
+      "sigreg_weight": 0.0,
+      "opt_steps": 72,
+      "jepa_batches": 36,
+      "train_sec": 42.66,
+      "peak_vram_gib": 4.308,
+      "final_train_ce": 0.015,
+      "final_jepa_loss": 0.0088,
+      "pre_surgery": {
+        "val_ce_loss": 0.04195,
+        "last_token": {
+          "pos_cos": 0.65911,
+          "neg_cos": 0.25018,
+          "retrieval_margin": 0.40893,
+          "recall_at_1": 1.0,
+          "rankme_p": 13.87,
+          "rankme_c": 13.576
+        },
+        "mean_pool": {
+          "pos_cos": 0.86053,
+          "neg_cos": 0.15209,
+          "retrieval_margin": 0.70844,
+          "recall_at_1": 1.0,
+          "rankme_p": 13.552,
+          "rankme_c": 13.535
+        }
+      },
+      "post_surgery": {
+        "val_ce_loss": 0.03417,
+        "last_token": {
+          "pos_cos": 0.59468,
+          "neg_cos": 0.31332,
+          "retrieval_margin": 0.28136,
+          "recall_at_1": 1.0,
+          "rankme_p": 13.322,
+          "rankme_c": 13.274
+        },
+        "mean_pool": {
+          "pos_cos": 0.82325,
+          "neg_cos": 0.23018,
+          "retrieval_margin": 0.59307,
+          "recall_at_1": 1.0,
+          "rankme_p": 13.371,
+          "rankme_c": 13.43
+        }
+      },
+      "pre_surg_anc_nll_delta": 0.1753,
+      "post_surg_anc_nll_delta": -0.00227,
+      "surgery_sec": 0.351,
+      "surgery_stats": {
+        "modules_surgeried": 196,
+        "mean_frob_retained": 0.9559,
+        "median_anchor_cov_reduction": 141.42
+      },
+      "base_sha256_zero_mutation": true
+    }
+  },
+  "total_elapsed_sec": 280.48
+}

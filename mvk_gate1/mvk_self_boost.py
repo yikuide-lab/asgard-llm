@@ -815,7 +815,7 @@ def compute_anchor_nll(
                 continue
             out = model(input_ids=input_ids, use_cache=False)
             shift_logits = out.logits[:, :-1, :].float()
-            shift_labels = input_ids[:, 1:]
+            shift_labels = input_ids[:, 1:].to(shift_logits.device)
             loss_sum = F.cross_entropy(
                 shift_logits.reshape(-1, shift_logits.shape[-1]),
                 shift_labels.reshape(-1),
