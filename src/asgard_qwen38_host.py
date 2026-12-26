@@ -317,7 +317,8 @@ class Qwen38MTPSidecar(nn.Module):
         out = self.layer0(fused, attention_mask=causal_mask, position_ids=layer_pos_ids, position_embeddings=pos_emb)
         mtp_h = self.norm(out[0] if isinstance(out, tuple) else out)
         lm_dev = _safe_module_exec_device(lm_head, dev)
-        mtp_logits = lm_head(mtp_h.to(lm_dev))
+        lm_dtype = next((p.dtype for p in lm_head.parameters() if p.device.type != "meta"), main_logits.dtype)
+        mtp_logits = lm_head(mtp_h.to(device=lm_dev, dtype=lm_dtype))
 
         log_p_main = F.log_softmax(main_logits[:, 1:-1, :].to(device=mtp_logits.device, dtype=torch.float32), dim=-1)
         log_p_mtp = F.log_softmax(mtp_logits.float(), dim=-1)

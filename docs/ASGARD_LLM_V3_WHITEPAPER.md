@@ -168,7 +168,7 @@ GATE3_MODEL_ID=allenai/Olmo-3.1-32B-Think python3 mvk_gate1/run_gate3_scale_cola
 
 ---
 
-## 10. V3.5 → V4.0 Empirical Extension (Gate 3 27B/32B, Gate 4 RTX 4060 & Asgard-JEPA Gates J0–J3)
+## 10. V3.5 → V4.1 Empirical Extension (Gate 3 27B/32B, Gate 4 RTX 4060 & Asgard-JEPA Gates J0–J4)
 
 1. **Gate 3 Full 3/3 Scale Matrix (`7.3B + 27.36B + 32.23B`)**:
    - `Qwen/Qwen3.8-27B` (27.36B hybrid DeltaNet + Full-Attn + Vision + MTP) passed 4/4 hardware contracts on Colab T4 High-RAM (`208` NF4 / `367` FP16, `0` breaches, `mtp.fc` `KL([emb,h])=0.415 vs 13.41` `32.3×`, `13.10 GiB` peak, `0.53s` 80-layer surgery `99.71%` Frob).
@@ -182,3 +182,8 @@ GATE3_MODEL_ID=allenai/Olmo-3.1-32B-Think python3 mvk_gate1/run_gate3_scale_cola
    - Discovered **`Frozen-Core Self-Audit`** (`O(1)` disabled-adapter frozen-base `mean_logprob` over `k=8`), passing all 4 blind pools (`p<0.05`, lifting off-policy `B5_2b` `HumanEval 0.6090 → 0.7317, +12.27pp*`), and reproduced bit-for-bit on local RTX 4060 Gate 4 (`3.710 GiB` peak VRAM, `118.6 ms` live HTTP `best_of_n=4`, `196/196` SHA-256 zero mutation).
 4. **Gate J3 V4 On-Policy Fusion Breakthrough (`p < 0.05`)**:
    - Fusing Clean-RFT `Mean-Pool Symmetric InfoNCE` onto On-Policy RFT+CFT + Gate 2B (`arm_J3_rft_cft_infonce_2b`, matched `333` steps) significantly outperformed Gate 2C Champion `arm_C_2b` on OOD **`HumanEval@1` (`0.6608 vs 0.6311`, `+2.97pp`, `95% CI [+0.61, +5.41]pp`)**, surpassed frozen base (`0.6486`), achieved **`MBPP-Blind@1 = 0.6751` (`+4.82pp vs base`, `@8 = 0.8132`, `209/257`)** with `AncNLLΔ=+0.0030` and `Dev-43 R@1=90.7%`, and under Self-Audit reached **`MBPP-Blind = 0.7237` (`+3.50pp*` vs `C_2b_audited`, `p=0.011`)** and **`HumanEval = 0.7134` (`Active-LoRA`, `p=0.016`)**. Gate 4 runtime now exposes `audit_mode in {"frozen_core", "active", "hybrid"}`.
+5. **Gate J4 Real `Qwen/Qwen3.8-27B` Multi-Modal VL-JEPA Selective Bridge & `H-MTP` Falsification**:
+   - Verified on real `Qwen/Qwen3.8-27B` (Colab T4 High-RAM, `14.06 GiB` peak VRAM, `208` NF4 / `367` FP16, `0` breaches, `7/7` SHA-256 `mismatches=0`, `AncNLLΔ===0.0000`, `mtp.fc` `32.3×` `emb_hidden` separation).
+   - Detached `8.03M` `AsgardVLJEPABridge + SIGReg` (`47.41 ms/frame` total, **0 LLM layers executed**) bridged the orthogonal frozen visual-to-LLM gap, lifting strong-nuisance 16-class zero-decode blind accuracy **`6.25% → 98.44%`** and real `jxie/flickr8k` (`N_train=96`) photo retrieval **`R@1 2.78% → 36.11%` (`R@5 = 77.78%`, beating Ridge `16.67%`, `neg_cos = -0.004`)**.
+   - Online causal Selective Decoding across `400` blind nuisance frames achieved **`4.82×` decode reduction** (`vljepa_bridge_gate`, `96%` event recall vs `28%` uniform stride) and discovered that **`0-param raw_visual_mean_gate`** hits **`5.88×` reduction, `0.9965` AUROC, and `0.00%` false triggers**.
+   - Honestly falsified `H-MTP` segment-level retrieval fusion (`main_plus_mtp_gated 0.3333` vs `main_only 0.4167`, `p = 0.451`; `0-param raw_main 0.5000 / R@5 = 0.8611` dominated), confirming `mtp.fc` belongs strictly to 1-token speculative decoding and KL drift telemetry.

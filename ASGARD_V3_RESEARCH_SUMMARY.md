@@ -1,4 +1,4 @@
-# Asgard-LLM V3 → V4.0 Master Empirical Research Summary (Gate 0 → Gate J3)
+# Asgard-LLM V3 → V4.1 Master Empirical Research Summary (Gate 0 → Gate J4 Real 27B)
 
 > **Architecture**: Asgard-LLM ("Frozen Base Core + Endosymbiotic Plasticity + First-Principles JEPA Representation & Self-Audit")
 > **Primary 1.5B Testbed**: `Qwen/Qwen2.5-Coder-1.5B-Instruct` (Zero-Overlap Splits: `MBPP-Train = 421`, `MBPP-Dev = 43`, `MBPP-Blind = 257`, `HumanEval = 164`, `Anchors = 36`, same-engine `vLLM` + fork-server sandbox `k=8`, paired bootstrap 95% CIs).
@@ -28,6 +28,7 @@
 | **Gate J1 (Off-Policy JEPA Blind)** | 2×3 factorial blind eval (`Pure NTP` vs `Mean-SIGReg` vs `Mean-InfoNCE`, Raw vs Gate 2B) | Colab L4 (`2364s`) | `arm_B5_mean_infonce_2b` top arm (`Blind@1=0.6469 [+1.46pp vs A_2b]`, `HE@1=0.6166 [+0.99pp]`, `Dev-43 R@1=95.4%`, `AncNLLΔ=+0.0003`); `B4_sigreg` Pass@1 NO-GO; Gate 2B lifted all arms (`+1.5–7.3pp`) | **PASS** | [gate_j1_report.md](runs/gate_j1_blind/gate_j1_report.md) |
 | **Gate J2 (Zero-Exec Reranker)** | Falsify dual-encoder cosine (`B5/B6`), test 1-step joint verifier (`J2`), benchmark `Frozen-Core Self-Audit` (`k=8`) | Colab L4 (`2119s`) | Falsified dual-encoder cosine (`B5/B6` `AUROC 0.43–0.52`, NO-GO); `J2_pure_multi` valid in-domain (`+3.94pp*, len_ρ≈0`) but OOD-limited; **`Frozen-Core Self-Audit` 4/4 pools $p<0.05$ PASS (`Pool2`: `Blind 0.7121 [+7.20pp*]`, `HE 0.7317 [+12.27pp*]`)** | **PASS** | [gate_j2_report.md](runs/gate_j2_reranker/gate_j2_report.md) |
 | **Gate J3 (V4 On-Policy Fusion)** | Fuse Clean-RFT `Mean-Pool InfoNCE` onto Gate 2C On-Policy RFT+CFT + Gate 2B + Frozen vs Active Self-Audit A/B | Colab L4 (`2542s`) | **`arm_J3_rft_cft_infonce_2b`** significantly beat `arm_C_2b` on OOD **`HE@1` (`0.6608 vs 0.6311`, `+2.97pp*`, CI `[+0.61, +5.41]pp`)**, surpassed frozen base, hit **`Blind@1=0.6751 (+4.82pp*, @8=0.8132)`**, `Dev-43 R@1=90.7%`, `AncNLLΔ=+0.0030`; under Self-Audit reached **`Blind 0.7237 (+3.50pp* vs C_audited, p=0.011)`** & **`HE 0.7134`** | **V4 BREAKTHROUGH PASS** | [gate_j3_report.md](runs/gate_j3_onpolicy_fusion/gate_j3_report.md) |
+| **Gate J4 (27B VL-JEPA & H-MTP)** | Detached `8.03M` VL-JEPA Bridge on real `Qwen/Qwen3.8-27B`, 400-frame Selective Decoding, & falsifiable `H-MTP` probe | Colab T4-HM (`3343s`, `14.06 GiB`) | **`0` base/quant breaches (`AncNLLΔ=0.0000`)**; `47.41 ms/frame` (0 LLM layers) lifted 16-class zero-decode acc **`6.25% → 98.44%`** & real `flickr8k` (`N=96`) **`R@1 2.78% → 36.11%` (`R@5=77.78%`)**; Selective Decoding cut decodes **`4.82×` (`VL-JEPA`, `96%` recall) / `5.88×` (`0-param raw_visual`, `0.00%` FP)** vs `28%` uniform; **`H-MTP` segment fusion honestly falsified (`p=0.451`, `0-param raw_main 0.500` best)** | **27B MULTIMODAL PASS** | [gate_j4_report.md](runs/gate_j4_27b_vljepa/gate_j4_report.md) |
 
 ---
 
@@ -62,7 +63,7 @@
 
 ---
 
-## 4. Next Research Frontier (Gate J4 — Long-Term)
+## 4. Next Research Frontier (Post-Gate J4 — V4.2+)
 
-1. **Gate J4 (27B Multi-Modal & MTP Latent Bridge, `>=24–40 GiB` GPU)**: Bridge `Qwen/Qwen3.8-27B`'s verified `mtp.fc` (`[emb, h]`) and frozen `visual` modules with `VL-JEPA`-style selective latent readout without touching DeltaNet recurrent states.
-2. **Multi-Domain 7B+ Closed-Loop Self-Evolution**: Scale Gate J3 (`On-Policy RFT+CFT + Clean-RFT Mean-Pool InfoNCE + Gate 2B + Best-of-N Self-Audit`) onto 7B–32B hosts across Code, Math, and Formal Logic.
+1. **Multi-Domain 7B+ Closed-Loop Self-Evolution (Gate J5)**: Scale the verified Gate J3 V4 recipe (`On-Policy RFT+CFT + Clean-RFT Mean-Pool InfoNCE + Gate 2B Soft Surgery + Best-of-N Self-Audit`) onto `allenai/Olmo-3-7B-Think` or `Qwen2.5-Coder-7B-Instruct` across Code, Math, and Formal Logic.
+2. **Production Streaming VL-JEPA Pipeline in Gate 4**: Pair `0-param raw_visual_mean_gate` (`5.88×` decode reduction, `0.00%` false triggers) with the saved `31 MiB` `gate_j4_vljepa_bridge.pt` (`98.44%` zero-decode classification, `+1.81 ms`) for live multimodal server gating.

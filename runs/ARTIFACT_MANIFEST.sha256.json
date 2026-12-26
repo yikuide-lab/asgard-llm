@@ -1,8 +1,8 @@
 {
   "overall_pass": true,
-  "elapsed_sec": 24.48,
+  "elapsed_sec": 26.49,
   "syntax": {
-    "checked_files": 37,
+    "checked_files": 39,
     "failed_files": 0,
     "errors": [],
     "pass": true
@@ -12,7 +12,7 @@
       "name": "Gate 0: MVK Sandbox & Anti-Leakage",
       "cmd": "mvk_gate1/mvk_self_boost.py --self-check",
       "exit_code": 0,
-      "elapsed_sec": 3.06,
+      "elapsed_sec": 3.04,
       "pass": true,
       "tail": [
         "[Gate 0 PASS] Sandbox isolation, AST dedup, unbiased pass@k & atomic resume state verified."
@@ -22,7 +22,7 @@
       "name": "Gate 0: E2E 6-Stage State Machine",
       "cmd": "src/asgard_e2e_test.py",
       "exit_code": 0,
-      "elapsed_sec": 2.33,
+      "elapsed_sec": 2.27,
       "pass": true,
       "tail": [
         "[asgard_e2e_test PASS] All 6 stages + post-hoc cascade rollback verified."
@@ -32,7 +32,7 @@
       "name": "Gate 0/2B: ChunkedVIB Gradient Exactness",
       "cmd": "src/asgard_vib_chunked.py",
       "exit_code": 0,
-      "elapsed_sec": 0.9,
+      "elapsed_sec": 0.88,
       "pass": true,
       "tail": [
         "[asgard_vib_chunked PASS | dense] |dLoss|=4.77e-07 | |dGrad_h|=4.42e-09 | |dGrad_W|=1.49e-08",
@@ -64,7 +64,7 @@
       "name": "Gate 2D: B2 Cholesky-Clipped Consolidation",
       "cmd": "src/asgard_consolidate_2d.py runs/p1b_t4_v4/cum/lora_gen_3 runs/p1b_t4_v4/newonly/lora_gen_3",
       "exit_code": 0,
-      "elapsed_sec": 0.85,
+      "elapsed_sec": 0.82,
       "pass": true,
       "tail": [
         "}",
@@ -86,7 +86,7 @@
       "name": "Pillar 3 L3-V2: Execution-Oracle AZR & Anti-Contam",
       "cmd": "src/asgard_azr_forage_p3.py",
       "exit_code": 0,
-      "elapsed_sec": 2.11,
+      "elapsed_sec": 2.01,
       "pass": true,
       "tail": [
         "[Gate L3-0 + L3-V2 PASS] AZR self-check passed (clean_ngram=0.0, clean_ast=0.1091, oracle_io=6, top_cat=('str_sliding', 0.096528))"
@@ -106,7 +106,7 @@
       "name": "Gate 2F: Zero-Data Symbolic Logic-AZR & B1-ZeroLag Router",
       "cmd": "src/asgard_logic_azr.py",
       "exit_code": 0,
-      "elapsed_sec": 0.14,
+      "elapsed_sec": 0.15,
       "pass": true,
       "tail": [
         "[Gate 2F-0 PASS] Logic-AZR 4/4 symbolic oracle ({'logic_bool': 'False', 'logic_truth_liar': 'No', 'logic_navigate': 'Yes', 'logic_swap_track': '(B)'}), BBH grader, anti-contam (blocked=1.0), Logic-CFT & B1-ZeroLag router ({'num_domains': 4, 'max_inter_centroid_cos': 0.0425, 'mean_inter_centroid_cos': -0.0031}) verified."
@@ -116,17 +116,17 @@
       "name": "Gate 4: Zero-PEFT Endosymbiotic Runtime & O(1) Switch",
       "cmd": "src/asgard_runtime.py",
       "exit_code": 0,
-      "elapsed_sec": 0.87,
+      "elapsed_sec": 1.0,
       "pass": true,
       "tail": [
-        "[Gate 4-0 PASS] Zero-PEFT EpigeneticLinearProxy (max_err=1.19e-07), O(1) switch (0.24 us/switch), SHA-256 integrity (6 layers), live Gate 2B surgery (10.13x), live B2 consolidation, v1/v2 whitened early-exit router & Frozen-Core Self-Audit verified."
+        "[Gate 4-0 PASS] Zero-PEFT EpigeneticLinearProxy (max_err=1.19e-07), O(1) switch (0.25 us/switch), SHA-256 integrity (6 layers), live Gate 2B surgery (10.13x), live B2 consolidation, v1/v2 whitened early-exit router & Frozen-Core Self-Audit verified."
       ]
     },
     {
       "name": "Gate 4: OpenAI HTTP Server Multi-Turn & Protocol Smoke",
       "cmd": "scripts/asgard_serve.py --self-test",
       "exit_code": 0,
-      "elapsed_sec": 1.44,
+      "elapsed_sec": 1.4,
       "pass": true,
       "tail": [
         "[asgard_serve] 127.0.0.1 - \"POST /v1/chat/completions HTTP/1.1\" 400 -",
@@ -137,7 +137,7 @@
       "name": "Gate J0: EppsPulleySIGReg, OutlierWhitened & Zero-PEFT LoRA",
       "cmd": "src/asgard_jepa_j0.py",
       "exit_code": 0,
-      "elapsed_sec": 2.39,
+      "elapsed_sec": 2.59,
       "pass": true,
       "tail": [
         "[Gate J0-0 PASS] EppsPulleySIGReg (iso=0.891 vs col=91.72), OutlierWhitened (max_cos=-0.3031), SIGRegRouter (max_cos=-0.2088), zero-PEFT LoRA SHA-256 verified."
@@ -147,7 +147,7 @@
       "name": "Gate J1: 3-Arm JEPA Blind Harness & Bootstrap CI",
       "cmd": "mvk_gate1/run_gate_j1_blind_colab.py --self-test",
       "exit_code": 0,
-      "elapsed_sec": 1.68,
+      "elapsed_sec": 1.64,
       "pass": true,
       "tail": [
         "[Gate J1-0 PASS] 3-arm training loop (none/mean_sigreg/mean_infonce), dev retrieval & bootstrap CI verified on CPU."
@@ -157,7 +157,7 @@
       "name": "Gate J2: 1-Step SIGReg Latent Verifier & Anti-Bias Audit",
       "cmd": "src/asgard_jepa_j2.py",
       "exit_code": 0,
-      "elapsed_sec": 3.39,
+      "elapsed_sec": 2.32,
       "pass": true,
       "tail": [
         "[Gate J2 Core PASS] n_params=1217 | test_rerank@1=0.9688 (mean=0.5000, lift=+0.4688, 95%CI=[+0.4062,+0.5000], intra_AUROC=0.9082)"
@@ -167,7 +167,7 @@
       "name": "Gate J2: Reranker & Hard-Negative Falsification Harness",
       "cmd": "mvk_gate1/run_gate_j2_reranker_colab.py --self-test",
       "exit_code": 0,
-      "elapsed_sec": 1.7,
+      "elapsed_sec": 1.72,
       "pass": true,
       "tail": [
         "[Gate J2-0 PASS] B6 hardneg loop, joint 1-pass extractor, 1-step verifier (n_params=1361) & bootstrap suite verified on CPU."
@@ -177,16 +177,27 @@
       "name": "Gate J3: On-Policy RFT+CFT x InfoNCE & Self-Audit Harness",
       "cmd": "mvk_gate1/run_gate_j3_onpolicy_fusion_colab.py --self-test",
       "exit_code": 0,
-      "elapsed_sec": 1.75,
+      "elapsed_sec": 1.73,
       "pass": true,
       "tail": [
         "[Gate J3-0 PASS] On-Policy RFT+CFT (+InfoNCE) loop, frozen-vs-active logprob scorer & bootstrap audit verified on CPU."
       ]
+    },
+    {
+      "name": "Gate J4: 27B VL-JEPA Bridge, Selective Decoding & H-MTP",
+      "cmd": "src/asgard_jepa_j4.py",
+      "exit_code": 0,
+      "elapsed_sec": 3.05,
+      "pass": true,
+      "tail": [
+        "}",
+        "[Gate J4 Local VL-JEPA + MTP + Selective Decoding Unit Audit PASS]"
+      ]
     }
   ],
   "empirical_artifacts": {
-    "total_expected": 20,
-    "verified_valid": 20,
+    "total_expected": 21,
+    "verified_valid": 21,
     "pass": true,
     "artifacts": [
       {
@@ -516,6 +527,23 @@
           "base_sha256_zero_mutation",
           "compute_dtype",
           "cross_arm_bootstrap_cis"
+        ]
+      },
+      {
+        "path": "runs/gate_j4_27b_vljepa/gate_j4_27b_vljepa_results.json",
+        "exists": true,
+        "valid_json": true,
+        "bytes": 7953,
+        "sha256": "d7e9f8a743229a8ab1612fa9e27d57a143e8f36262d0b3c3d725075a3ef063a9",
+        "top_keys_preview": [
+          "compute_dtype",
+          "gpu_name",
+          "gpu_total_gib",
+          "j4_1_invariants",
+          "j4_2a_structured_vljepa",
+          "j4_2b_natural_photo_vljepa",
+          "j4_3_selective_decoding",
+          "j4_4_mtp_lookahead_probe"
         ]
       }
     ]
