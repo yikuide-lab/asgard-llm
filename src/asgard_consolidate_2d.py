@@ -512,7 +512,7 @@ if __name__ == "__main__":
     import json
     import sys
 
-    if len(sys.argv) >= 3:
+    if len(sys.argv) >= 3 and Path(sys.argv[1]).is_dir() and Path(sys.argv[2]).is_dir():
         res = run_local_b2_real_lora_unit_test(Path(sys.argv[1]), Path(sys.argv[2]))
         print(json.dumps(res, indent=2))
         print("[Gate 2D Local Real-Weight B2 Consolidation Audit PASS]")

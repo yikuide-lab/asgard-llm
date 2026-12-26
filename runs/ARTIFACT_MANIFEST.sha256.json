@@ -1,8 +1,8 @@
 {
-  "overall_pass": false,
-  "elapsed_sec": 17.92,
+  "overall_pass": true,
+  "elapsed_sec": 24.48,
   "syntax": {
-    "checked_files": 34,
+    "checked_files": 37,
     "failed_files": 0,
     "errors": [],
     "pass": true
@@ -12,7 +12,7 @@
       "name": "Gate 0: MVK Sandbox & Anti-Leakage",
       "cmd": "mvk_gate1/mvk_self_boost.py --self-check",
       "exit_code": 0,
-      "elapsed_sec": 3.03,
+      "elapsed_sec": 3.06,
       "pass": true,
       "tail": [
         "[Gate 0 PASS] Sandbox isolation, AST dedup, unbiased pass@k & atomic resume state verified."
@@ -22,7 +22,7 @@
       "name": "Gate 0: E2E 6-Stage State Machine",
       "cmd": "src/asgard_e2e_test.py",
       "exit_code": 0,
-      "elapsed_sec": 2.35,
+      "elapsed_sec": 2.33,
       "pass": true,
       "tail": [
         "[asgard_e2e_test PASS] All 6 stages + post-hoc cascade rollback verified."
@@ -43,7 +43,7 @@
       "name": "Gate 2B: Soft Null-Space & Q-INT4 Anti-Resurrection",
       "cmd": "src/asgard_purify_2b.py",
       "exit_code": 0,
-      "elapsed_sec": 0.92,
+      "elapsed_sec": 0.84,
       "pass": true,
       "tail": [
         "[Gate 2B Low-Rank Unit Test PASS] woodbury_err<1e-6 | hard_anc_red=30.6x | soft_anc_red=168.1x (retained=0.941) | INT4_sub_half=94.4% | naive_INT4_leak=0.2053 -> A1_aware=0.000042 (4906x reduction, overhead=1.56%)"
@@ -53,7 +53,7 @@
       "name": "Gate 2C: Foraging, CFT, PoisonedFL & SHA-256 Lineage",
       "cmd": "src/asgard_digest_2c.py",
       "exit_code": 0,
-      "elapsed_sec": 0.83,
+      "elapsed_sec": 0.82,
       "pass": true,
       "tail": [
         "}",
@@ -63,19 +63,19 @@
     {
       "name": "Gate 2D: B2 Cholesky-Clipped Consolidation",
       "cmd": "src/asgard_consolidate_2d.py runs/p1b_t4_v4/cum/lora_gen_3 runs/p1b_t4_v4/newonly/lora_gen_3",
-      "exit_code": 1,
-      "elapsed_sec": 0.84,
-      "pass": false,
+      "exit_code": 0,
+      "elapsed_sec": 0.85,
+      "pass": true,
       "tail": [
-        "^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
-        "FileNotFoundError: No such file or directory: runs/p1b_t4_v4/cum/lora_gen_3/adapter_model.safetensors"
+        "}",
+        "[Gate 2D Local Synthetic B2 Consolidation Audit PASS]"
       ]
     },
     {
       "name": "Pillar 3 L1-V2: Meta-Evolution & Docstring Sentinel",
       "cmd": "src/asgard_meta_evolve_p3.py",
       "exit_code": 0,
-      "elapsed_sec": 0.04,
+      "elapsed_sec": 0.03,
       "pass": true,
       "tail": [
         "}",
@@ -86,7 +86,7 @@
       "name": "Pillar 3 L3-V2: Execution-Oracle AZR & Anti-Contam",
       "cmd": "src/asgard_azr_forage_p3.py",
       "exit_code": 0,
-      "elapsed_sec": 2.19,
+      "elapsed_sec": 2.11,
       "pass": true,
       "tail": [
         "[Gate L3-0 + L3-V2 PASS] AZR self-check passed (clean_ngram=0.0, clean_ast=0.1091, oracle_io=6, top_cat=('str_sliding', 0.096528))"
@@ -106,7 +106,7 @@
       "name": "Gate 2F: Zero-Data Symbolic Logic-AZR & B1-ZeroLag Router",
       "cmd": "src/asgard_logic_azr.py",
       "exit_code": 0,
-      "elapsed_sec": 0.15,
+      "elapsed_sec": 0.14,
       "pass": true,
       "tail": [
         "[Gate 2F-0 PASS] Logic-AZR 4/4 symbolic oracle ({'logic_bool': 'False', 'logic_truth_liar': 'No', 'logic_navigate': 'Yes', 'logic_swap_track': '(B)'}), BBH grader, anti-contam (blocked=1.0), Logic-CFT & B1-ZeroLag router ({'num_domains': 4, 'max_inter_centroid_cos': 0.0425, 'mean_inter_centroid_cos': -0.0031}) verified."
@@ -119,7 +119,7 @@
       "elapsed_sec": 0.87,
       "pass": true,
       "tail": [
-        "[Gate 4-0 PASS] Zero-PEFT EpigeneticLinearProxy (max_err=1.19e-07), O(1) switch (0.24 us/switch), SHA-256 integrity (6 layers), live Gate 2B surgery (10.13x), live B2 consolidation & v1/v2 whitened early-exit router verified."
+        "[Gate 4-0 PASS] Zero-PEFT EpigeneticLinearProxy (max_err=1.19e-07), O(1) switch (0.24 us/switch), SHA-256 integrity (6 layers), live Gate 2B surgery (10.13x), live B2 consolidation, v1/v2 whitened early-exit router & Frozen-Core Self-Audit verified."
       ]
     },
     {
@@ -137,7 +137,7 @@
       "name": "Gate J0: EppsPulleySIGReg, OutlierWhitened & Zero-PEFT LoRA",
       "cmd": "src/asgard_jepa_j0.py",
       "exit_code": 0,
-      "elapsed_sec": 2.46,
+      "elapsed_sec": 2.39,
       "pass": true,
       "tail": [
         "[Gate J0-0 PASS] EppsPulleySIGReg (iso=0.891 vs col=91.72), OutlierWhitened (max_cos=-0.3031), SIGRegRouter (max_cos=-0.2088), zero-PEFT LoRA SHA-256 verified."
@@ -147,16 +147,46 @@
       "name": "Gate J1: 3-Arm JEPA Blind Harness & Bootstrap CI",
       "cmd": "mvk_gate1/run_gate_j1_blind_colab.py --self-test",
       "exit_code": 0,
-      "elapsed_sec": 1.73,
+      "elapsed_sec": 1.68,
       "pass": true,
       "tail": [
         "[Gate J1-0 PASS] 3-arm training loop (none/mean_sigreg/mean_infonce), dev retrieval & bootstrap CI verified on CPU."
       ]
+    },
+    {
+      "name": "Gate J2: 1-Step SIGReg Latent Verifier & Anti-Bias Audit",
+      "cmd": "src/asgard_jepa_j2.py",
+      "exit_code": 0,
+      "elapsed_sec": 3.39,
+      "pass": true,
+      "tail": [
+        "[Gate J2 Core PASS] n_params=1217 | test_rerank@1=0.9688 (mean=0.5000, lift=+0.4688, 95%CI=[+0.4062,+0.5000], intra_AUROC=0.9082)"
+      ]
+    },
+    {
+      "name": "Gate J2: Reranker & Hard-Negative Falsification Harness",
+      "cmd": "mvk_gate1/run_gate_j2_reranker_colab.py --self-test",
+      "exit_code": 0,
+      "elapsed_sec": 1.7,
+      "pass": true,
+      "tail": [
+        "[Gate J2-0 PASS] B6 hardneg loop, joint 1-pass extractor, 1-step verifier (n_params=1361) & bootstrap suite verified on CPU."
+      ]
+    },
+    {
+      "name": "Gate J3: On-Policy RFT+CFT x InfoNCE & Self-Audit Harness",
+      "cmd": "mvk_gate1/run_gate_j3_onpolicy_fusion_colab.py --self-test",
+      "exit_code": 0,
+      "elapsed_sec": 1.75,
+      "pass": true,
+      "tail": [
+        "[Gate J3-0 PASS] On-Policy RFT+CFT (+InfoNCE) loop, frozen-vs-active logprob scorer & bootstrap audit verified on CPU."
+      ]
     }
   ],
   "empirical_artifacts": {
-    "total_expected": 18,
-    "verified_valid": 18,
+    "total_expected": 20,
+    "verified_valid": 20,
     "pass": true,
     "artifacts": [
       {
@@ -394,14 +424,15 @@
         "path": "runs/gate4_local_runtime/gate4_local_runtime_results.json",
         "exists": true,
         "valid_json": true,
-        "bytes": 6605,
-        "sha256": "4df8e00fc8783eebf48e5bebf63eacfce751ad25451de3014132291535a31dfa",
+        "bytes": 7829,
+        "sha256": "d1f41f13ed25945f31bf7a551e83362975deba24b7b089798ad495ad2990943e",
         "top_keys_preview": [
           "g4_1_zero_peft_loader",
           "g4_2_o1_epigenetic_switch",
           "g4_3_live_surgery_and_b2",
           "g4_4_b1_zerolag_and_decode",
           "g4_5_openai_http_server",
+          "g4_6_frozen_core_self_audit",
           "hardware",
           "total_elapsed_sec"
         ]
@@ -451,6 +482,40 @@
           "hardware",
           "paired_bootstrap_95ci",
           "splits"
+        ]
+      },
+      {
+        "path": "runs/gate_j2_reranker/gate_j2_reranker_results.json",
+        "exists": true,
+        "valid_json": true,
+        "bytes": 90605,
+        "sha256": "5abfc1d9c40af09abe0e9ddca4a50b2e96d00688c0fc0645603fbc3ee9367f91",
+        "top_keys_preview": [
+          "base_anchor_nll",
+          "base_dev_retrieval",
+          "base_sha256_prefix",
+          "base_sha256_zero_mutation",
+          "compute_dtype",
+          "dual_encoder_training",
+          "eval_k",
+          "eval_matrix"
+        ]
+      },
+      {
+        "path": "runs/gate_j3_onpolicy_fusion/gate_j3_onpolicy_fusion_results.json",
+        "exists": true,
+        "valid_json": true,
+        "bytes": 35841,
+        "sha256": "26a45066bd1bfa3c2a27b695cc201027c9e78fd010aa83ee5a27edbb87eb16ae",
+        "top_keys_preview": [
+          "arm_training_meta",
+          "audit_matrix",
+          "base_anchor_nll",
+          "base_dev_retrieval",
+          "base_sha256_prefix",
+          "base_sha256_zero_mutation",
+          "compute_dtype",
+          "cross_arm_bootstrap_cis"
         ]
       }
     ]

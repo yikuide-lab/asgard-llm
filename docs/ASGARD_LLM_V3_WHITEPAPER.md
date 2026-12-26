@@ -164,3 +164,21 @@ python3 mvk_gate1/run_gate3_scale_colab.py
 # 32B Safety Track (OLMo-3.1-32B-Think):
 GATE3_MODEL_ID=allenai/Olmo-3.1-32B-Think python3 mvk_gate1/run_gate3_scale_colab.py
 ```
+
+
+---
+
+## 10. V3.5 → V4.0 Empirical Extension (Gate 3 27B/32B, Gate 4 RTX 4060 & Asgard-JEPA Gates J0–J3)
+
+1. **Gate 3 Full 3/3 Scale Matrix (`7.3B + 27.36B + 32.23B`)**:
+   - `Qwen/Qwen3.8-27B` (27.36B hybrid DeltaNet + Full-Attn + Vision + MTP) passed 4/4 hardware contracts on Colab T4 High-RAM (`208` NF4 / `367` FP16, `0` breaches, `mtp.fc` `KL([emb,h])=0.415 vs 13.41` `32.3×`, `13.10 GiB` peak, `0.53s` 80-layer surgery `99.71%` Frob).
+   - `allenai/Olmo-3.1-32B-Think` (32.23B dense, 64 layers) passed on Colab `NVIDIA L4` (`256` NF4 / `65` BF16 via `build_dense_io_cpu_offload_device_map`, `18.78 GiB` peak, `0.78s` 128-layer Gate 2B surgery `99.55%` Frob, `18,911×` cov reduction, `AncNLLΔ: -0.0158 → -0.0042`).
+2. **Gate J0–J1 First-Principles JEPA Falsification**:
+   - Falsified trainable `SIGReg-B1` MLP (0-param `OutlierWhitened-32` + Early-Exit `L=7` dominated at every depth, eliminating cone crowding `+0.763 → -0.2847` and accelerating routing `3.31×` to `4.583 ms`).
+   - Falsified naive last-token `LLM-JEPA (1-cos)` shortcut collapse (`margin=+0.0008`); validated collapse-free `Mean-Pool Symmetric InfoNCE` (`95.4%` held-out `Dev-43 R@1`, `AncNLLΔ=+0.0003` post-Gate-2B).
+3. **Gate J2 Zero-Execution Reranker Falsification & `Frozen-Core Self-Audit`**:
+   - Falsified dual-encoder cosine reranking (both cross-problem `B5` and intra-problem hard-negative `B6`: `AUROC = 0.434–0.523`, NO-GO).
+   - Validated 1-step detached joint latent verifiers (`J2_pure_multi`, `J2_linear_multi`) in-distribution (`MBPP-Blind +3.70..+3.94pp, p<=0.035`, `len_ρ≈0`) while documenting OOD limits on `HumanEval` (`AUROC 0.52`).
+   - Discovered **`Frozen-Core Self-Audit`** (`O(1)` disabled-adapter frozen-base `mean_logprob` over `k=8`), passing all 4 blind pools (`p<0.05`, lifting off-policy `B5_2b` `HumanEval 0.6090 → 0.7317, +12.27pp*`), and reproduced bit-for-bit on local RTX 4060 Gate 4 (`3.710 GiB` peak VRAM, `118.6 ms` live HTTP `best_of_n=4`, `196/196` SHA-256 zero mutation).
+4. **Gate J3 V4 On-Policy Fusion Breakthrough (`p < 0.05`)**:
+   - Fusing Clean-RFT `Mean-Pool Symmetric InfoNCE` onto On-Policy RFT+CFT + Gate 2B (`arm_J3_rft_cft_infonce_2b`, matched `333` steps) significantly outperformed Gate 2C Champion `arm_C_2b` on OOD **`HumanEval@1` (`0.6608 vs 0.6311`, `+2.97pp`, `95% CI [+0.61, +5.41]pp`)**, surpassed frozen base (`0.6486`), achieved **`MBPP-Blind@1 = 0.6751` (`+4.82pp vs base`, `@8 = 0.8132`, `209/257`)** with `AncNLLΔ=+0.0030` and `Dev-43 R@1=90.7%`, and under Self-Audit reached **`MBPP-Blind = 0.7237` (`+3.50pp*` vs `C_2b_audited`, `p=0.011`)** and **`HumanEval = 0.7134` (`Active-LoRA`, `p=0.016`)**. Gate 4 runtime now exposes `audit_mode in {"frozen_core", "active", "hybrid"}`.

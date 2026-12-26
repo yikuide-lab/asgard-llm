@@ -433,9 +433,90 @@ def main() -> None:
         )
         assert chat_anc["asgard_telemetry"]["selected_plasmid"] == BASE_CORE_ID
         assert len(chat_anc["choices"][0]["message"]["content"].strip()) > 0
+
+        # Contract G4-6a: Live OpenAI HTTP Frozen-Core Self-Audit (`best_of_n=4`)
+        chat_bon = _http_json(
+            f"{base_url}/v1/chat/completions",
+            {
+                "model": "code_purified",
+                "messages": [
+                    {
+                        "role": "user",
+                        "content": "Write a Python function `find_Volume(l, b, h)` to compute the volume of a triangular prism.",
+                    }
+                ],
+                "max_tokens": 96,
+                "temperature": 0.6,
+                "best_of_n": 4,
+            },
+        )
+        tel_bon = chat_bon["asgard_telemetry"]
+        assert tel_bon["selected_plasmid"] == "code_purified"
+        assert tel_bon["best_of_n"] == 4 and len(tel_bon["audit_scores"]) == 4
+        assert rt.dispatch_state.active_plasmid == "code_purified"
+        assert len(chat_bon["choices"][0]["message"]["content"].strip()) > 0
     finally:
         srv.shutdown()
         srv.server_close()
+
+    # Contract G4-6b: Local RTX 4060 Zero-PEFT Frozen-Core Self-Audit Replay on Full HumanEval (164x8)
+    g4_6_replay: Dict[str, Any] = {"executed": False}
+    j2_ext_dir = REPO_ROOT / "runs" / "gate_j2_reranker" / "extracted"
+    b5_adapter_dir = j2_ext_dir / "arm_B5_mean_infonce_2b"
+    b5_he_path = j2_ext_dir / "b5_2b_humaneval_samples.jsonl"
+    if b5_adapter_dir.is_dir() and b5_he_path.is_file():
+        from mvk_self_boost import tokenize_rft_pair
+        from asgard_jepa_j2 import evaluate_reranker_scores, paired_bootstrap_rerank_diff
+
+        rt.load_plasmid("b5_jepa_2b", b5_adapter_dir)
+        rt.switch_plasmid("b5_jepa_2b")
+        he_recs = [json.loads(ln) for ln in b5_he_path.read_text(encoding="utf-8").splitlines() if ln.strip()]
+        audit_scores_all: List[np.ndarray] = []
+        labels_all: List[np.ndarray] = []
+        total_audit_ms = 0.0
+        for rec in he_recs:
+            samps = rec["samples"]
+            labels_all.append(np.array([1.0 if bool(s.get("passed")) else 0.0 for s in samps], dtype=np.float64))
+            task_sc: List[float] = []
+            for smp in samps:
+                raw_resp = str(smp.get("raw") or f"```python\n{smp.get('code', '')}\n```")
+                tp = tokenize_rft_pair(rt.tokenizer, str(rec["prompt"]), raw_resp, max_seq_len=640)
+                if tp is None:
+                    task_sc.append(-1e9)
+                    continue
+                ids_all, lbl_all = tp
+                split_i = next((idx for idx, v in enumerate(lbl_all) if v != -100), len(ids_all))
+                p_t = torch.tensor([ids_all[:split_i]], dtype=torch.long)
+                c_t = torch.tensor(ids_all[split_i:], dtype=torch.long)
+                sc_one, ms_one = rt.score_candidates_frozen_core(p_t, [c_t])
+                task_sc.append(sc_one[0])
+                total_audit_ms += ms_one
+            audit_scores_all.append(np.array(task_sc, dtype=np.float64))
+        assert rt.dispatch_state.active_plasmid == "b5_jepa_2b", "Frozen-Core Self-Audit failed to restore b5_jepa_2b!"
+        rep_m = evaluate_reranker_scores(audit_scores_all, labels_all)
+        rep_ci = paired_bootstrap_rerank_diff(rep_m["_per_task_top1"], rep_m["_per_task_mean"], n_boot=2000, seed=2026)
+        assert rep_m["rerank_pass_at_1"] > rep_m["mean_pass_at_1"] + 0.08 and rep_ci["ci_lo"] > 0.05
+        g4_6_replay = {
+            "executed": True,
+            "source_pool": "b5_2b_humaneval_164x8",
+            "n_tasks": rep_m["n_tasks"],
+            "mean_pass_at_1": rep_m["mean_pass_at_1"],
+            "rerank_pass_at_1": rep_m["rerank_pass_at_1"],
+            "oracle_pass_at_8": rep_m["oracle_pass_at_k"],
+            "intra_problem_auroc": rep_m["intra_problem_auroc"],
+            "vs_mean_p1": rep_ci,
+            "total_audit_sec": round(total_audit_ms / 1000.0, 2),
+            "mean_audit_ms_per_task_k8": round(total_audit_ms / max(len(he_recs), 1), 2),
+            "plasmid_restored_after_audit": rt.dispatch_state.active_plasmid,
+        }
+        print(
+            f"[G4-6 PASS] Frozen-Core Self-Audit verified on RTX 4060 | "
+            f"HTTP best_of_n=4 audit_ms={tel_bon['audit_ms']}ms (best_idx={tel_bon['audit_selected_index']}) | "
+            f"HumanEval 164x8 replay: {rep_m['mean_pass_at_1']:.4f} -> {rep_m['rerank_pass_at_1']:.4f} "
+            f"(+{rep_ci['diff']*100:.2f}pp, 95%CI=[+{rep_ci['ci_lo']*100:.2f},+{rep_ci['ci_hi']*100:.2f}]pp, p={rep_ci['p_two_sided']:.4f}, "
+            f"{g4_6_replay['mean_audit_ms_per_task_k8']} ms/task@k=8)",
+            flush=True,
+        )
 
     integrity_final = rt.verify_base_integrity()
     peak_vram_gib = round(torch.cuda.max_memory_allocated() / (1024 ** 3), 3)
@@ -443,6 +524,7 @@ def main() -> None:
         f"[G4-5 PASS] HTTP server verified on 127.0.0.1:{port} | "
         f"chat_code->'{chat_code['asgard_telemetry']['selected_plasmid']}' ({chat_code['asgard_telemetry']['tok_per_sec']} tok/s) | "
         f"chat_anc->'{chat_anc['asgard_telemetry']['selected_plasmid']}' ({chat_anc['asgard_telemetry']['tok_per_sec']} tok/s) | "
+        f"chat_bon(k=4) audit={tel_bon['audit_ms']}ms | "
         f"peak_vram={peak_vram_gib} GiB | final_base_sha256_ok={integrity_final['integrity_ok']}",
         flush=True,
     )
@@ -538,12 +620,14 @@ def main() -> None:
             "manual_switch_ms": sw_resp["switch_ms"],
             "chat_code_telemetry": chat_code["asgard_telemetry"],
             "chat_anchor_telemetry": chat_anc["asgard_telemetry"],
+            "chat_best_of_4_telemetry": chat_bon["asgard_telemetry"],
         },
+        "g4_6_frozen_core_self_audit": g4_6_replay,
         "total_elapsed_sec": round(time.time() - t_start, 2),
     }
     res_path = out_dir / "gate4_local_runtime_results.json"
     atomic_write_json(res_path, payload)
-    print(f"[Gate 4 ALL 5 CONTRACTS PASS] Saved {res_path} in {payload['total_elapsed_sec']}s.", flush=True)
+    print(f"[Gate 4 ALL 6 CONTRACTS PASS] Saved {res_path} in {payload['total_elapsed_sec']}s.", flush=True)
 
 
 if __name__ == "__main__":

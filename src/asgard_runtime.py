@@ -149,6 +149,11 @@ class GenerationResult:
     tokens_generated: int
     tok_per_sec: float
     ood_surprise: float = 0.0
+    best_of_n: int = 1
+    audit_mode: str = "frozen_core"
+    audit_ms: float = 0.0
+    audit_selected_index: int = 0
+    audit_scores: List[float] = field(default_factory=list)
 
 
 class EpigeneticLinearProxy(nn.Module):
@@ -1250,6 +1255,133 @@ class AsgardEndosymbioticRuntime:
         return f"{system_prompt}\n\n{prompt}" if system_prompt else prompt
 
     @torch.no_grad()
+    def _score_candidates_current_state(
+        self,
+        prompt_ids: torch.Tensor,
+        candidate_seqs: Sequence[torch.Tensor],
+    ) -> List[float]:
+        """
+        @brief Score candidate sequences by exact response-token mean log-probability under current dispatch state.
+        @invariant Read-only; computes `lm_head` logits strictly on response token positions.
+        """
+        dev = _safe_module_device(self.model)
+        p_ids = prompt_ids.to(dev)
+        if p_ids.dim() == 1:
+            p_ids = p_ids.unsqueeze(0)
+        p_len = int(p_ids.shape[1])
+
+        backbone = getattr(self.model, "model", None)
+        lm_head = getattr(self.model, "lm_head", None)
+        use_split_head = (
+            backbone is not None
+            and lm_head is not None
+            and hasattr(lm_head, "weight")
+            and callable(getattr(backbone, "forward", None))
+        )
+
+        scores: List[float] = []
+        for cand in candidate_seqs:
+            c_1d = cand.to(dev).reshape(-1)
+            r_len = int(c_1d.numel())
+            if r_len == 0 or p_len == 0:
+                scores.append(-1e9)
+                continue
+            full_ids = torch.cat([p_ids, c_1d.unsqueeze(0)], dim=1)
+            logits_resp: Optional[torch.Tensor] = None
+            if use_split_head:
+                try:
+                    out = backbone(input_ids=full_ids, use_cache=False)
+                    h = out.last_hidden_state if hasattr(out, "last_hidden_state") else out[0]
+                    h_resp = h[0, p_len - 1 : p_len + r_len - 1, :]
+                    logits_resp = F.linear(h_resp, lm_head.weight, getattr(lm_head, "bias", None)).float()
+                except Exception:
+                    logits_resp = None
+            if logits_resp is None:
+                out_full = self.model(input_ids=full_ids, use_cache=False)
+                logits_all = out_full.logits if hasattr(out_full, "logits") else out_full[0]
+                logits_resp = logits_all[0, p_len - 1 : p_len + r_len - 1, :].float()
+
+            nll_sum = float(F.cross_entropy(logits_resp, c_1d, reduction="sum").item())
+            scores.append(round(-nll_sum / float(r_len), 6))
+        return scores
+
+    @torch.no_grad()
+    def score_candidates_frozen_core(
+        self,
+        prompt_ids: torch.Tensor,
+        candidate_seqs: Sequence[torch.Tensor],
+        audit_mode: str = "frozen_core",
+    ) -> Tuple[List[float], float]:
+        """
+        @brief Execute Gate J2/J3 Zero-Execution Self-Audit (`audit_mode in {"frozen_core", "active", "hybrid"}`).
+        @param prompt_ids [IN] Tokenized prompt tensor of shape `[1, L_p]`.
+        @param candidate_seqs [IN] Sequence of 1D response token tensors `[L_i]` for `k` candidates.
+        @param audit_mode [IN] `"frozen_core"` (O(1) dormant base), `"active"` (active LoRA), or `"hybrid"` (0-param z-score fusion).
+        @invariant Zero extra parameters, zero base-core mutation, thread-safe via `dormant_context()`.
+        """
+        if audit_mode not in ("frozen_core", "active", "hybrid"):
+            raise ValueError(f"audit_mode must be 'frozen_core', 'active', or 'hybrid', got '{audit_mode}'")
+        dev = _safe_module_device(self.model)
+        if dev.type == "cuda":
+            torch.cuda.synchronize()
+        t0 = time.perf_counter()
+
+        if audit_mode == "frozen_core":
+            with self.dormant_context():
+                scores = self._score_candidates_current_state(prompt_ids, candidate_seqs)
+        elif audit_mode == "active":
+            scores = self._score_candidates_current_state(prompt_ids, candidate_seqs)
+        else:
+            sc_act = self._score_candidates_current_state(prompt_ids, candidate_seqs)
+            with self.dormant_context():
+                sc_frz = self._score_candidates_current_state(prompt_ids, candidate_seqs)
+            a_arr = np.asarray(sc_act, dtype=np.float64)
+            f_arr = np.asarray(sc_frz, dtype=np.float64)
+            valid = (a_arr > -1e8) & (f_arr > -1e8)
+            fused = np.full_like(a_arr, -1e9)
+            if np.any(valid):
+                av, fv = a_arr[valid], f_arr[valid]
+                za = (av - av.mean()) / max(float(av.std()), 1e-9) if av.std() > 1e-9 else np.zeros_like(av)
+                zf = (fv - fv.mean()) / max(float(fv.std()), 1e-9) if fv.std() > 1e-9 else np.zeros_like(fv)
+                fused[valid] = za + zf
+            scores = [round(float(v), 6) for v in fused.tolist()]
+
+        if dev.type == "cuda":
+            torch.cuda.synchronize()
+        audit_ms = (time.perf_counter() - t0) * 1000.0
+        return scores, audit_ms
+
+    @staticmethod
+    def _trim_candidate_tokens(
+        raw_new_ids: torch.Tensor,
+        eos_token_id: Any,
+        pad_token_id: Optional[int],
+    ) -> torch.Tensor:
+        """
+        @brief Trim generated suffix to first EOS (inclusive for logprob) and strip trailing PAD tokens.
+        @param raw_new_ids [IN] 1D generated token tensor beyond prompt length.
+        @invariant Preserves exact generated prefix before padding; never mutates input tensor.
+        """
+        ids = raw_new_ids.reshape(-1)
+        if ids.numel() == 0:
+            return ids
+        eos_set: set[int] = set()
+        if isinstance(eos_token_id, int):
+            eos_set.add(int(eos_token_id))
+        elif isinstance(eos_token_id, (list, tuple)):
+            eos_set.update(int(x) for x in eos_token_id if x is not None)
+
+        end_idx = int(ids.numel())
+        for idx, tok_v in enumerate(ids.tolist()):
+            if int(tok_v) in eos_set:
+                end_idx = idx + 1
+                break
+            if pad_token_id is not None and int(tok_v) == int(pad_token_id) and int(pad_token_id) not in eos_set:
+                end_idx = idx
+                break
+        return ids[:end_idx]
+
+    @torch.no_grad()
     def generate(
         self,
         prompt: str = "",
@@ -1258,20 +1390,33 @@ class AsgardEndosymbioticRuntime:
         temperature: float = 0.0,
         system_prompt: Optional[str] = None,
         messages: Optional[Sequence[Dict[str, str]]] = None,
+        best_of_n: int = 1,
+        top_p: float = 0.95,
+        audit_mode: str = "frozen_core",
     ) -> GenerationResult:
         """
-        @brief Thread-safe Token-0 routed (or explicit plasmid) generation with full latency telemetry.
+        @brief Thread-safe Token-0 routed (or explicit plasmid) generation with optional Gate J2
+               `Frozen-Core Self-Audit` (`best_of_n > 1`) and full latency telemetry.
         @param prompt [IN] User prompt string (or routing query when `messages` is provided).
         @param plasmid [IN] `"asgard-auto"` for B1-ZeroLag Token-0 routing, `"__base_core__"` for dormancy, or a loaded plasmid name.
         @param max_new_tokens [IN] Maximum tokens to decode (must be >= 1).
-        @param temperature [IN] Sampling temperature (`0.0` = deterministic greedy decoding, must be >= 0).
+        @param temperature [IN] Sampling temperature (`0.0` = greedy when `best_of_n == 1`; defaults to `0.6` when `best_of_n > 1`).
         @param messages [IN] Optional full multi-turn OpenAI `messages` list preserving `assistant` context.
-        @invariant Holds `_lock` across route -> switch -> generate so concurrent calls cannot interfere.
+        @param best_of_n [IN] Number of candidates (`1..16`); when `> 1`, audits candidates via frozen base `mean_logprob`.
+        @param top_p [IN] Nucleus sampling mass for stochastic generation (`(0.0, 1.0]`).
+        @invariant Holds `_lock` across route -> switch -> generate -> self-audit so concurrent calls cannot interfere.
         """
         if int(max_new_tokens) < 1:
             raise ValueError(f"max_new_tokens must be >= 1, got {max_new_tokens}")
         if float(temperature) < 0.0:
             raise ValueError(f"temperature must be >= 0.0, got {temperature}")
+        k_cand = int(best_of_n)
+        if k_cand < 1 or k_cand > 16:
+            raise ValueError(f"best_of_n must be in [1, 16], got {best_of_n}")
+        if float(top_p) <= 0.0 or float(top_p) > 1.0:
+            raise ValueError(f"top_p must be in (0.0, 1.0], got {top_p}")
+        if audit_mode not in ("frozen_core", "active", "hybrid"):
+            raise ValueError(f"audit_mode must be 'frozen_core', 'active', or 'hybrid', got '{audit_mode}'")
 
         route_query = prompt
         if not route_query and messages:
@@ -1305,9 +1450,16 @@ class AsgardEndosymbioticRuntime:
                 "pad_token_id": self.tokenizer.pad_token_id,
                 "eos_token_id": self.tokenizer.eos_token_id,
             }
-            if temperature > 1e-5:
+            if k_cand > 1:
+                eff_temp = float(temperature) if float(temperature) > 1e-5 else 0.6
+                gen_kwargs["do_sample"] = True
+                gen_kwargs["temperature"] = eff_temp
+                gen_kwargs["top_p"] = float(top_p)
+                gen_kwargs["num_return_sequences"] = k_cand
+            elif temperature > 1e-5:
                 gen_kwargs["do_sample"] = True
                 gen_kwargs["temperature"] = float(temperature)
+                gen_kwargs["top_p"] = float(top_p)
             else:
                 gen_kwargs["do_sample"] = False
             out_ids = self.model.generate(**gen_kwargs)
@@ -1315,7 +1467,24 @@ class AsgardEndosymbioticRuntime:
                 torch.cuda.synchronize()
             gen_ms = (time.perf_counter() - t_gen) * 1000.0
 
-            new_ids = out_ids[0, prompt_len:]
+            audit_ms = 0.0
+            audit_idx = 0
+            audit_scores: List[float] = []
+            if k_cand > 1 and out_ids.shape[0] > 1:
+                cand_seqs = [
+                    self._trim_candidate_tokens(
+                        out_ids[i, prompt_len:],
+                        eos_token_id=getattr(self.tokenizer, "eos_token_id", None),
+                        pad_token_id=getattr(self.tokenizer, "pad_token_id", None),
+                    )
+                    for i in range(out_ids.shape[0])
+                ]
+                audit_scores, audit_ms = self.score_candidates_frozen_core(input_ids, cand_seqs, audit_mode=audit_mode)
+                audit_idx = int(max(range(len(audit_scores)), key=lambda i: audit_scores[i]))
+                new_ids = cand_seqs[audit_idx]
+            else:
+                new_ids = out_ids[0, prompt_len:]
+
             n_new = int(new_ids.numel())
             text = self.tokenizer.decode(new_ids, skip_special_tokens=True)
             tps = (n_new / max(gen_ms / 1000.0, 1e-6)) if n_new > 0 else 0.0
@@ -1334,6 +1503,11 @@ class AsgardEndosymbioticRuntime:
                 tokens_generated=n_new,
                 tok_per_sec=round(tps, 2),
                 ood_surprise=ood_surprise,
+                best_of_n=k_cand,
+                audit_mode=audit_mode,
+                audit_ms=round(audit_ms, 3),
+                audit_selected_index=audit_idx,
+                audit_scores=audit_scores,
             )
 
     def status_snapshot(self) -> Dict[str, Any]:
@@ -1505,10 +1679,20 @@ def _self_test() -> None:
         assert e_l1.shape == (1, 64) and e_full.shape == (1, 64) and not np.allclose(e_l1, e_full)
         assert len(lm.model.layers[0]._forward_hooks) == 0, "Early-exit hook leaked!"
 
+        # 6. Gate J2/J3 Self-Audit (`frozen_core`, `active`, `hybrid`) & dormant restoration check
+        rt.switch_plasmid("code")
+        p_ids_t = torch.tensor([[2, 3, 4]], dtype=torch.long)
+        c_list_t = [torch.tensor([5, 6], dtype=torch.long), torch.tensor([], dtype=torch.long), torch.tensor([7, 8, 9], dtype=torch.long)]
+        for amode in ("frozen_core", "active", "hybrid"):
+            sc_audit, audit_ms_t = rt.score_candidates_frozen_core(p_ids_t, c_list_t, audit_mode=amode)
+            assert len(sc_audit) == 3 and sc_audit[1] == -1e9 and sc_audit[0] > -100.0 and sc_audit[2] > -100.0
+            assert audit_ms_t >= 0.0 and rt.dispatch_state.active_plasmid == "code", f"Failed plasmid restore on {amode}!"
+
     print(
         f"[Gate 4-0 PASS] Zero-PEFT EpigeneticLinearProxy (max_err={max_err:.2e}), "
         f"O(1) switch ({mean_switch_us:.2f} us/switch), SHA-256 integrity ({integrity['verified_layers']} layers), "
-        f"live Gate 2B surgery ({surg_stats['median_anchor_cov_reduction']}x), live B2 consolidation & v1/v2 whitened early-exit router verified."
+        f"live Gate 2B surgery ({surg_stats['median_anchor_cov_reduction']}x), live B2 consolidation, "
+        f"v1/v2 whitened early-exit router & Frozen-Core Self-Audit verified."
     )
 
 

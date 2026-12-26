@@ -170,6 +170,9 @@ def build_http_handler(runtime: AsgardEndosymbioticRuntime):
                 try:
                     max_tokens = int(body.get("max_tokens", 256))
                     temperature = float(body.get("temperature", 0.0))
+                    top_p = float(body.get("top_p", 0.95))
+                    best_of_n = int(body.get("best_of_n", body.get("asgard_best_of_n", 1)))
+                    audit_mode = str(body.get("audit_mode", body.get("asgard_audit_mode", "frozen_core")))
                 except (TypeError, ValueError) as exc:
                     self._send_json(HTTPStatus.BAD_REQUEST, {"error": f"Invalid numeric parameter: {exc}"})
                     return
@@ -179,6 +182,15 @@ def build_http_handler(runtime: AsgardEndosymbioticRuntime):
                 if temperature < 0.0 or temperature > 2.0:
                     self._send_json(HTTPStatus.BAD_REQUEST, {"error": f"temperature must be in [0.0, 2.0], got {temperature}"})
                     return
+                if top_p <= 0.0 or top_p > 1.0:
+                    self._send_json(HTTPStatus.BAD_REQUEST, {"error": f"top_p must be in (0.0, 1.0], got {top_p}"})
+                    return
+                if best_of_n < 1 or best_of_n > 16:
+                    self._send_json(HTTPStatus.BAD_REQUEST, {"error": f"best_of_n must be in [1, 16], got {best_of_n}"})
+                    return
+                if audit_mode not in ("frozen_core", "active", "hybrid"):
+                    self._send_json(HTTPStatus.BAD_REQUEST, {"error": f"audit_mode must be 'frozen_core', 'active', or 'hybrid', got '{audit_mode}'"})
+                    return
 
                 try:
                     res = runtime.generate(
@@ -187,6 +199,9 @@ def build_http_handler(runtime: AsgardEndosymbioticRuntime):
                         max_new_tokens=max_tokens,
                         temperature=temperature,
                         messages=messages,
+                        best_of_n=best_of_n,
+                        top_p=top_p,
+                        audit_mode=audit_mode,
                     )
                 except Exception as exc:
                     self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
@@ -221,6 +236,11 @@ def build_http_handler(runtime: AsgardEndosymbioticRuntime):
                             "switch_ms": res.switch_ms,
                             "gen_ms": res.gen_ms,
                             "tok_per_sec": res.tok_per_sec,
+                            "best_of_n": res.best_of_n,
+                            "audit_mode": res.audit_mode,
+                            "audit_ms": res.audit_ms,
+                            "audit_selected_index": res.audit_selected_index,
+                            "audit_scores": res.audit_scores,
                         },
                     },
                 )
@@ -253,9 +273,24 @@ def _self_test() -> None:
             self.model.layers = nn.ModuleList([_StubBlock(d)])
             self.lm_head = nn.Linear(d, 64, bias=False)
 
-        def generate(self, input_ids: torch.Tensor, max_new_tokens: int = 4, **_kw: Any) -> torch.Tensor:
-            tail = torch.full((input_ids.shape[0], min(max_new_tokens, 3)), 7, dtype=torch.long, device=input_ids.device)
-            return torch.cat([input_ids, tail], dim=1)
+        def forward(self, input_ids: torch.Tensor, use_cache: bool = False) -> Any:
+            h = self.model.embed(input_ids)
+            h = self.model.layers[0].self_attn.q_proj(h)
+            logits = self.lm_head(h)
+            # Strongly favor token 9 over 7/8 so Frozen-Core Self-Audit selection is deterministic
+            logits = logits.clone()
+            logits[..., 9] += 8.0
+            return type("Out", (), {"logits": logits})()
+
+        def generate(self, input_ids: torch.Tensor, max_new_tokens: int = 4, num_return_sequences: int = 1, **_kw: Any) -> torch.Tensor:
+            n_seq = int(num_return_sequences)
+            rows = []
+            tok_choices = [7, 9, 8]
+            for i in range(n_seq):
+                tok_id = tok_choices[i % len(tok_choices)]
+                tail = torch.full((input_ids.shape[0], min(max_new_tokens, 3)), tok_id, dtype=torch.long, device=input_ids.device)
+                rows.append(torch.cat([input_ids, tail], dim=1))
+            return torch.cat(rows, dim=0)
 
     class _StubTok:
         pad_token_id = 0
@@ -331,16 +366,37 @@ def _self_test() -> None:
         assert "ood_surprise" in chat["asgard_telemetry"]
         assert captured_prompts and "assistant=ASSISTANT_MEMO" in captured_prompts[-1] and "user=TURN_1" in captured_prompts[-1]
 
-        # Verify stream=true and invalid max_tokens are cleanly rejected with HTTP 400
+        # Verify Gate J2/J3 Self-Audit (`best_of_n=3`, `frozen_core` & `hybrid`) picks favored candidate idx=1 & restores plasmid
+        for amode in ("frozen_core", "hybrid"):
+            st_bon, chat_bon = _req(
+                "/v1/chat/completions",
+                {
+                    "model": "code_stub",
+                    "messages": [{"role": "user", "content": "best of 3 check"}],
+                    "max_tokens": 8,
+                    "best_of_n": 3,
+                    "audit_mode": amode,
+                },
+            )
+            assert st_bon == 200
+            tel_bon = chat_bon["asgard_telemetry"]
+            assert tel_bon["best_of_n"] == 3 and tel_bon["audit_mode"] == amode and tel_bon["audit_selected_index"] == 1
+            assert len(tel_bon["audit_scores"]) == 3 and rt.dispatch_state.active_plasmid == "code_stub"
+
+        # Verify stream=true, invalid max_tokens, invalid best_of_n, and invalid audit_mode return HTTP 400
         st_s, _ = _req("/v1/chat/completions", {"model": "code_stub", "messages": [{"role": "user", "content": "hi"}], "stream": True})
         assert st_s == 400, f"Expected 400 for stream=true, got {st_s}"
         st_m, _ = _req("/v1/chat/completions", {"model": "code_stub", "messages": [{"role": "user", "content": "hi"}], "max_tokens": 0})
         assert st_m == 400, f"Expected 400 for max_tokens=0, got {st_m}"
+        st_b, _ = _req("/v1/chat/completions", {"model": "code_stub", "messages": [{"role": "user", "content": "hi"}], "best_of_n": 0})
+        assert st_b == 400, f"Expected 400 for best_of_n=0, got {st_b}"
+        st_a, _ = _req("/v1/chat/completions", {"model": "code_stub", "messages": [{"role": "user", "content": "hi"}], "audit_mode": "invalid"})
+        assert st_a == 400, f"Expected 400 for invalid audit_mode, got {st_a}"
     finally:
         srv.shutdown()
         srv.server_close()
 
-    print("[Gate 4-HTTP PASS] /health (cached + ?verify=1), /v1/models, /v1/asgard/switch, multi-turn assistant history & stream=true 400 guard verified.")
+    print("[Gate 4-HTTP PASS] /health (cached + ?verify=1), /v1/models, /v1/asgard/switch, multi-turn assistant history, best_of_n self-audit & 400 guards verified.")
 
 
 def start_server(runtime: AsgardEndosymbioticRuntime, host: str = "127.0.0.1", port: int = 8000) -> ThreadingHTTPServer:

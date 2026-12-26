@@ -6,37 +6,37 @@
     "model_id": "Qwen/Qwen2.5-Coder-1.5B-Instruct"
   },
   "g4_1_zero_peft_loader": {
-    "base_load_sec": 10.47,
+    "base_load_sec": 10.78,
     "base_vram_gib": 2.876,
-    "two_plasmids_load_ms": 462.37,
+    "two_plasmids_load_ms": 461.65,
     "vram_with_2_plasmids_gib": 3.014,
     "vram_with_5_plasmids_gib": 3.194,
-    "peak_vram_gib": 3.494,
+    "peak_vram_gib": 3.71,
     "wrapped_linear_layers": 196,
-    "max_abs_numerical_error_bf16": 0.027467,
+    "max_abs_numerical_error_bf16": 0.023235,
     "base_integrity_init": {
       "verified_layers": 196,
       "mismatches": 0,
       "integrity_ok": true,
-      "verified_at_epoch": 1798209403.119
+      "verified_at_epoch": 1798248253.705
     },
     "base_integrity_final": {
       "verified_layers": 196,
       "mismatches": 0,
       "integrity_ok": true,
-      "verified_at_epoch": 1798209445.758
+      "verified_at_epoch": 1798248355.128
     }
   },
   "g4_2_o1_epigenetic_switch": {
     "num_switches": 2000,
-    "mean_switch_us": 0.183,
-    "p99_switch_us": 0.29,
-    "mean_switch_ms": 0.000183,
+    "mean_switch_us": 0.19,
+    "p99_switch_us": 0.322,
+    "mean_switch_ms": 0.00019,
     "gate2d_peft_baseline_ms": 19.13,
-    "speedup_vs_peft": 104756.2
+    "speedup_vs_peft": 100741.5
   },
   "g4_3_live_surgery_and_b2": {
-    "anchor_factor_collect_sec": 12.36,
+    "anchor_factor_collect_sec": 12.33,
     "anchor_nll_base": 2.88651,
     "anchor_nll_cum_raw": 3.06034,
     "anchor_nll_cum_raw_delta": 0.17383,
@@ -47,7 +47,7 @@
       "target_plasmid": "code_purified",
       "soft_lam": 1.0,
       "modules_purified": 196,
-      "surgery_elapsed_sec": 0.484,
+      "surgery_elapsed_sec": 0.463,
       "mean_frob_retained": 0.9619,
       "median_anchor_cov_reduction": 89.11
     },
@@ -60,7 +60,7 @@
       "target_plasmid": "code_newonly_purified",
       "soft_lam": 1.0,
       "modules_purified": 196,
-      "surgery_elapsed_sec": 0.421,
+      "surgery_elapsed_sec": 0.462,
       "mean_frob_retained": 0.9618,
       "median_anchor_cov_reduction": 88.0
     },
@@ -76,7 +76,7 @@
       "mean_act_rel_err": 0.47136,
       "median_act_rel_err": 0.46296,
       "mean_frob_rel_err": 0.7295,
-      "consolidation_elapsed_sec": 1.12,
+      "consolidation_elapsed_sec": 1.115,
       "target_plasmid": "b2_super_r16",
       "member_names": [
         "code_purified",
@@ -121,8 +121,8 @@
         "accuracy": 1.0
       }
     },
-    "mean_route_ms": 15.22,
-    "p95_route_ms": 16.041,
+    "mean_route_ms": 15.186,
+    "p95_route_ms": 16.165,
     "whitened_early_exit_l7": {
       "router_fit_info": {
         "num_domains": 4,
@@ -158,33 +158,33 @@
           "accuracy": 1.0
         }
       },
-      "mean_route_ms": 4.593,
-      "p95_route_ms": 4.87,
+      "mean_route_ms": 4.583,
+      "p95_route_ms": 4.886,
       "speedup_vs_full_depth": 3.31
     },
     "gen_code_auto": {
       "selected_plasmid": "code_purified",
       "route_margin": 1.094913,
       "ood_surprise": 0.123541,
-      "route_ms": 4.594,
-      "switch_ms": 0.00204,
+      "route_ms": 4.48,
+      "switch_ms": 0.00168,
       "tokens_generated": 96,
-      "tok_per_sec": 56.99
+      "tok_per_sec": 57.02
     },
     "gen_anchor_auto": {
       "selected_plasmid": "__base_core__",
       "route_margin": 0.909904,
       "ood_surprise": 0.315524,
-      "route_ms": 4.616,
-      "switch_ms": 0.00183,
+      "route_ms": 4.659,
+      "switch_ms": 0.0015,
       "tokens_generated": 64,
-      "tok_per_sec": 64.95
+      "tok_per_sec": 64.98
     },
     "gen_b2_explicit": {
       "selected_plasmid": "b2_super_r16",
-      "switch_ms": 0.00107,
+      "switch_ms": 0.00105,
       "tokens_generated": 96,
-      "tok_per_sec": 58.7
+      "tok_per_sec": 58.8
     }
   },
   "g4_5_openai_http_server": {
@@ -198,7 +198,7 @@
       "code_purified",
       "code_raw"
     ],
-    "manual_switch_ms": 0.00354,
+    "manual_switch_ms": 0.00401,
     "chat_code_telemetry": {
       "requested_plasmid": "asgard-auto",
       "selected_plasmid": "code_purified",
@@ -210,10 +210,14 @@
         "logic_route": -0.233313,
         "math_route": -0.202052
       },
-      "route_ms": 8.456,
-      "switch_ms": 0.00298,
-      "gen_ms": 1124.82,
-      "tok_per_sec": 56.9
+      "route_ms": 6.085,
+      "switch_ms": 0.00152,
+      "gen_ms": 1122.18,
+      "tok_per_sec": 57.03,
+      "best_of_n": 1,
+      "audit_ms": 0.0,
+      "audit_selected_index": 0,
+      "audit_scores": []
     },
     "chat_anchor_telemetry": {
       "requested_plasmid": "asgard-auto",
@@ -226,11 +230,54 @@
         "logic_route": -0.274674,
         "math_route": -0.172828
       },
-      "route_ms": 8.069,
-      "switch_ms": 0.00151,
-      "gen_ms": 743.28,
-      "tok_per_sec": 64.58
+      "route_ms": 7.947,
+      "switch_ms": 0.00154,
+      "gen_ms": 745.36,
+      "tok_per_sec": 64.4,
+      "best_of_n": 1,
+      "audit_ms": 0.0,
+      "audit_selected_index": 0,
+      "audit_scores": []
+    },
+    "chat_best_of_4_telemetry": {
+      "requested_plasmid": "code_purified",
+      "selected_plasmid": "code_purified",
+      "route_margin": 1.0,
+      "ood_surprise": 0.0,
+      "route_scores": {},
+      "route_ms": 0.0,
+      "switch_ms": 0.00182,
+      "gen_ms": 2104.02,
+      "tok_per_sec": 45.63,
+      "best_of_n": 4,
+      "audit_ms": 118.631,
+      "audit_selected_index": 0,
+      "audit_scores": [
+        -0.197649,
+        -0.219707,
+        -0.260628,
+        -0.198616
+      ]
     }
   },
-  "total_elapsed_sec": 58.54
+  "g4_6_frozen_core_self_audit": {
+    "executed": true,
+    "source_pool": "b5_2b_humaneval_164x8",
+    "n_tasks": 164,
+    "mean_pass_at_1": 0.609,
+    "rerank_pass_at_1": 0.7317,
+    "oracle_pass_at_8": 0.878,
+    "intra_problem_auroc": 0.6984,
+    "vs_mean_p1": {
+      "diff": 0.1227,
+      "ci_lo": 0.0747,
+      "ci_hi": 0.1692,
+      "p_two_sided": 0.0,
+      "n_tasks": 164
+    },
+    "total_audit_sec": 55.77,
+    "mean_audit_ms_per_task_k8": 340.06,
+    "plasmid_restored_after_audit": "b5_jepa_2b"
+  },
+  "total_elapsed_sec": 117.47
 }
