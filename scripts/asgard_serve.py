@@ -149,6 +149,20 @@ def build_http_handler(runtime: AsgardEndosymbioticRuntime):
                     self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
                 return
 
+            if route_path == "/v1/asgard/visual_step":
+                vis_feats = body.get("visual_features")
+                if not isinstance(vis_feats, list) or not vis_feats:
+                    self._send_json(HTTPStatus.BAD_REQUEST, {"error": "'visual_features' must be a non-empty numeric 1D or 2D list."})
+                    return
+                qry_feats = body.get("query_features")
+                reset_flag = bool(body.get("reset", False))
+                try:
+                    dec = runtime.step_visual_monitor(vis_feats, query_feats=qry_feats, reset=reset_flag)
+                    self._send_json(HTTPStatus.OK, dec)
+                except Exception as exc:
+                    self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
+                return
+
             if route_path == "/v1/chat/completions":
                 if bool(body.get("stream", False)):
                     self._send_json(
@@ -392,11 +406,26 @@ def _self_test() -> None:
         assert st_b == 400, f"Expected 400 for best_of_n=0, got {st_b}"
         st_a, _ = _req("/v1/chat/completions", {"model": "code_stub", "messages": [{"role": "user", "content": "hi"}], "audit_mode": "invalid"})
         assert st_a == 400, f"Expected 400 for invalid audit_mode, got {st_a}"
+
+        # Verify Gate J4 /v1/asgard/visual_step (400 when unattached, 200 selective trigger when attached)
+        st_v0, _ = _req("/v1/asgard/visual_step", {"visual_features": [1.0, 0.0, 0.0, 0.0]})
+        assert st_v0 == 400, f"Expected 400 when visual_monitor unattached, got {st_v0}"
+        from asgard_jepa_j4 import SelectiveVisualMonitor
+
+        rt.attach_visual_monitor(SelectiveVisualMonitor(mode="raw_visual_mean", threshold=0.25, ema_alpha=0.65))
+        st_v1, vd0 = _req("/v1/asgard/visual_step", {"visual_features": [1.0, 0.0, 0.0, 0.0], "reset": True})
+        st_v2, vd1 = _req("/v1/asgard/visual_step", {"visual_features": [0.99, 0.02, 0.0, 0.0]})
+        st_v3, vd2 = _req("/v1/asgard/visual_step", {"visual_features": [0.0, 1.0, 0.0, 0.0]})
+        assert st_v1 == 200 and vd0["should_decode"] is True and vd0["frame_index"] == 0
+        assert st_v2 == 200 and vd1["should_decode"] is False
+        assert st_v3 == 200 and vd2["should_decode"] is True and vd2["decodes_so_far"] == 2
+        st_h3, h3 = _req("/health")
+        assert st_h3 == 200 and h3["visual_monitor"]["frames_seen"] == 3
     finally:
         srv.shutdown()
         srv.server_close()
 
-    print("[Gate 4-HTTP PASS] /health (cached + ?verify=1), /v1/models, /v1/asgard/switch, multi-turn assistant history, best_of_n self-audit & 400 guards verified.")
+    print("[Gate 4-HTTP PASS] /health (cached + ?verify=1), /v1/models, /v1/asgard/switch, /v1/asgard/visual_step, multi-turn assistant history, best_of_n self-audit & 400 guards verified.")
 
 
 def start_server(runtime: AsgardEndosymbioticRuntime, host: str = "127.0.0.1", port: int = 8000) -> ThreadingHTTPServer:
@@ -419,6 +448,9 @@ def main() -> int:
     parser.add_argument("--model", default="", help="Frozen base model ID or local path")
     parser.add_argument("--plasmid", action="append", default=[], help="Load plasmid as name=/path/to/lora_dir (repeatable)")
     parser.add_argument("--router", default="", help="Optional path to saved SerializableB1ZeroLagRouter JSON")
+    parser.add_argument("--visual-monitor-mode", choices=["none", "raw_visual_mean", "vljepa_bridge"], default="none")
+    parser.add_argument("--visual-bridge", default="", help="Optional path to Gate J4 gate_j4_vljepa_bridge.pt")
+    parser.add_argument("--visual-threshold", type=float, default=None, help="Optional override for selective threshold tau")
     parser.add_argument("--dtype", choices=["bf16", "fp16", "fp32"], default="bf16")
     parser.add_argument("--device", default=None, help="Target device (default: cuda if available else cpu)")
     parser.add_argument("--prompt", default="", help="Run single CLI generation instead of HTTP server")
@@ -443,6 +475,23 @@ def main() -> int:
     if args.router:
         rt.router = SerializableB1ZeroLagRouter.load(args.router)
         print(f"[Router] Loaded B1-ZeroLag router domains={rt.router.domain_names}", flush=True)
+
+    if args.visual_monitor_mode != "none":
+        from asgard_jepa_j4 import SelectiveVisualMonitor
+
+        if args.visual_monitor_mode == "vljepa_bridge":
+            if not args.visual_bridge:
+                parser.error("--visual-bridge is required when --visual-monitor-mode=vljepa_bridge")
+            mon = SelectiveVisualMonitor.from_bridge_checkpoint(
+                args.visual_bridge, device=args.device, threshold=args.visual_threshold, mode="vljepa_bridge"
+            )
+        else:
+            mon = SelectiveVisualMonitor(
+                mode="raw_visual_mean",
+                threshold=0.163224 if args.visual_threshold is None else float(args.visual_threshold),
+            )
+        mon_st = rt.attach_visual_monitor(mon)
+        print(f"[VisualMonitor] Attached {mon_st}", flush=True)
 
     if args.prompt:
         res = rt.generate(args.prompt, plasmid=args.active, max_new_tokens=args.max_tokens)

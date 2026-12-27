@@ -13,8 +13,10 @@ Strictly MIT / Apache-2.0 clean-room design grounded in:
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+import time
+from dataclasses import asdict, dataclass
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
 
 import numpy as np
 import torch
@@ -558,6 +560,242 @@ def evaluate_selective_decoding_streams(
     )
 
 
+@dataclass
+class SelectiveVisualDecision:
+    """
+    @brief Single-step online causal selective-decoding decision returned by `SelectiveVisualMonitor.step()`.
+    @invariant Frame 0 always triggers `should_decode=True`; `decode_reduction_x = frames_seen / decodes_so_far`.
+    """
+
+    frame_index: int
+    should_decode: bool
+    shift_score: float
+    threshold: float
+    mode: str
+    latency_ms: float
+    frames_seen: int
+    decodes_so_far: int
+    decode_reduction_x: float
+
+
+class SelectiveVisualMonitor:
+    """
+    @brief Online causal streaming visual monitor for Gate 4 Local Runtime (grounded in Gate J4-2/J4-3).
+    @param mode [IN] `"raw_visual_mean"` (0-param Gate J4-3 winner: 5.88x reduction, 0% FP) or
+                     `"vljepa_bridge"` (detached `AsgardVLJEPABridge` latent predictor).
+    @param threshold [IN] Calibrated cosine-EMA shift threshold `tau` triggering LLM decode.
+    @param ema_alpha [IN] Causal EMA smoothing weight in `(0, 1]` (default `0.65`).
+    @param bridge [IN] Optional frozen `AsgardVLJEPABridge` instance (required when `mode="vljepa_bridge"`).
+    @param device [IN] Execution device for `bridge` (defaults to bridge's current device or CPU).
+    @invariant Read-only inference; never mutates host LLM weights or bridge parameters.
+    """
+
+    def __init__(
+        self,
+        mode: str = "raw_visual_mean",
+        threshold: float = 0.163224,
+        ema_alpha: float = 0.65,
+        bridge: Optional[AsgardVLJEPABridge] = None,
+        device: Optional[Union[str, torch.device]] = None,
+        checkpoint_model_id: str = "",
+        checkpoint_path: str = "",
+    ):
+        if mode not in ("raw_visual_mean", "vljepa_bridge"):
+            raise ValueError(f"Unsupported SelectiveVisualMonitor mode: '{mode}'")
+        if mode == "vljepa_bridge" and bridge is None:
+            raise ValueError("mode='vljepa_bridge' requires a loaded AsgardVLJEPABridge instance.")
+        self.mode = mode
+        self.threshold = float(threshold)
+        self.ema_alpha = float(ema_alpha)
+        self.checkpoint_model_id = str(checkpoint_model_id)
+        self.checkpoint_path = str(checkpoint_path)
+        self.bridge: Optional[AsgardVLJEPABridge] = bridge
+        self.device = torch.device(device) if device is not None else torch.device("cpu")
+        if self.bridge is not None:
+            self.bridge.to(self.device)
+            self.bridge.eval()
+            for p in self.bridge.parameters():
+                p.requires_grad_(False)
+        self._anchor: Optional[np.ndarray] = None
+        self._smooth: Optional[np.ndarray] = None
+        self.frames_seen: int = 0
+        self.decodes_so_far: int = 0
+
+    @classmethod
+    def from_bridge_checkpoint(
+        cls,
+        ckpt_path: Union[str, Path],
+        device: Optional[Union[str, torch.device]] = None,
+        threshold: Optional[float] = None,
+        ema_alpha: float = 0.65,
+        mode: str = "vljepa_bridge",
+    ) -> "SelectiveVisualMonitor":
+        """
+        @brief Load a saved Gate J4 `AsgardVLJEPABridge` checkpoint (`gate_j4_vljepa_bridge.pt`) into a monitor.
+        @param ckpt_path [IN] Path to checkpoint saved by `run_gate_j4_27b_vljepa_colab.py`.
+        @param device [IN] Target device (`"cuda"`, `"cpu"`, or None for auto).
+        @param threshold [IN] Optional override for calibrated `selective_threshold_tau`.
+        @invariant Restores exact bridge architecture & frozen weights in `eval()` mode.
+        """
+        p = Path(ckpt_path)
+        if not p.is_file():
+            raise FileNotFoundError(f"VL-JEPA bridge checkpoint not found: {p}")
+        dev = torch.device(device) if device is not None else (
+            torch.device("cuda") if torch.cuda.is_available() else torch.device("cpu")
+        )
+        ck = torch.load(str(p), map_location="cpu", weights_only=False)
+        cfg = dict(ck["config"])
+        bridge = AsgardVLJEPABridge(**cfg)
+        bridge.load_state_dict(ck["state_dict"], strict=True)
+        tau = float(ck.get("selective_threshold_tau", 0.163224)) if threshold is None else float(threshold)
+        return cls(
+            mode=mode,
+            threshold=tau,
+            ema_alpha=ema_alpha,
+            bridge=bridge,
+            device=dev,
+            checkpoint_model_id=str(ck.get("model_id", "")),
+            checkpoint_path=str(p),
+        )
+
+    def reset(self) -> None:
+        """
+        @brief Reset online causal anchor/EMA state and stream counters for a new episode.
+        @invariant Leaves loaded bridge weights and threshold unchanged.
+        """
+        self._anchor = None
+        self._smooth = None
+        self.frames_seen = 0
+        self.decodes_so_far = 0
+
+    @torch.no_grad()
+    def encode_frame(
+        self,
+        vis_feats: Union[np.ndarray, torch.Tensor, Sequence[Any]],
+        query_feats: Optional[Union[np.ndarray, torch.Tensor, Sequence[Any]]] = None,
+    ) -> np.ndarray:
+        """
+        @brief Encode one frame's visual features (`[D]` or `[N_v, D]`) into a unit-L2 latent vector `[D_out]`.
+        @param vis_feats [IN] Pooled `[D]` or token-sequence `[N_v, D]` visual features.
+        @param query_feats [IN] Optional query embedding `[D_q]` for `vljepa_bridge` mode.
+        @invariant Always returns a finite 1D float32 numpy vector of unit L2 norm.
+        """
+        if self.mode == "raw_visual_mean":
+            arr = vis_feats.detach().cpu().float().numpy() if isinstance(vis_feats, torch.Tensor) else np.asarray(vis_feats, dtype=np.float32)
+            if arr.ndim == 3:
+                arr = arr[0]
+            vec = arr.mean(axis=0) if arr.ndim == 2 else arr.reshape(-1)
+            norm = float(np.linalg.norm(vec))
+            return (vec / max(norm, 1e-8)).astype(np.float32)
+
+        assert self.bridge is not None
+        vt = vis_feats.detach() if isinstance(vis_feats, torch.Tensor) else torch.as_tensor(vis_feats, dtype=torch.float32)
+        vt = vt.to(device=self.device, dtype=torch.float32)
+        if vt.ndim == 1:
+            vt = vt.unsqueeze(0)
+        elif vt.ndim == 2:
+            vt = vt.unsqueeze(0)
+        qt = None
+        if query_feats is not None:
+            qt = query_feats.detach() if isinstance(query_feats, torch.Tensor) else torch.as_tensor(query_feats, dtype=torch.float32)
+            qt = qt.to(device=self.device, dtype=torch.float32)
+            if qt.ndim == 1:
+                qt = qt.unsqueeze(0)
+        z_unit, _ = self.bridge.encode_visual(vt, query_feats=qt)
+        return z_unit[0].detach().cpu().numpy().astype(np.float32)
+
+    def step(
+        self,
+        vis_feats: Union[np.ndarray, torch.Tensor, Sequence[Any]],
+        query_feats: Optional[Union[np.ndarray, torch.Tensor, Sequence[Any]]] = None,
+    ) -> SelectiveVisualDecision:
+        """
+        @brief Process one incoming visual frame and decide causally whether to wake the LLM decoder.
+        @param vis_feats [IN] Pooled `[D]` or token-sequence `[N_v, D]` visual features.
+        @param query_feats [IN] Optional query embedding `[D_q]`.
+        @invariant Exact online state-machine parity with `evaluate_selective_decoding_streams`.
+        """
+        t0 = time.perf_counter()
+        x_t = self.encode_frame(vis_feats, query_feats=query_feats)
+        frame_idx = self.frames_seen
+        self.frames_seen += 1
+
+        if self._anchor is None or self._smooth is None:
+            self._anchor = x_t.copy()
+            self._smooth = x_t.copy()
+            self.decodes_so_far += 1
+            should_decode = True
+            dist = 0.0
+        else:
+            sm = self.ema_alpha * x_t + (1.0 - self.ema_alpha) * self._smooth
+            sm = sm / max(float(np.linalg.norm(sm)), 1e-8)
+            dist = max(0.0, 1.0 - float(np.dot(sm, self._anchor)))
+            if dist > self.threshold:
+                should_decode = True
+                self.decodes_so_far += 1
+                self._anchor = x_t.copy()
+                self._smooth = x_t.copy()
+            else:
+                should_decode = False
+                self._smooth = sm
+
+        lat_ms = (time.perf_counter() - t0) * 1000.0
+        return SelectiveVisualDecision(
+            frame_index=frame_idx,
+            should_decode=should_decode,
+            shift_score=round(float(dist), 6),
+            threshold=round(float(self.threshold), 6),
+            mode=self.mode,
+            latency_ms=round(float(lat_ms), 4),
+            frames_seen=self.frames_seen,
+            decodes_so_far=self.decodes_so_far,
+            decode_reduction_x=round(float(self.frames_seen) / max(1, self.decodes_so_far), 3),
+        )
+
+    @torch.no_grad()
+    def score_against_targets(
+        self,
+        vis_feats: Union[np.ndarray, torch.Tensor, Sequence[Any]],
+        target_text_feats: Union[np.ndarray, torch.Tensor],
+        query_feats: Optional[Union[np.ndarray, torch.Tensor, Sequence[Any]]] = None,
+    ) -> np.ndarray:
+        """
+        @brief Zero-decode cross-modal cosine similarity between one visual frame and `N` candidate text targets.
+        @param vis_feats [IN] Single-frame visual features `[D]` or `[N_v, D]`.
+        @param target_text_feats [IN] Candidate target hidden features `[N, txt_dim]`.
+        @invariant Executes strictly in latent space (0 LLM decode layers).
+        """
+        z_v = self.encode_frame(vis_feats, query_feats=query_feats)
+        if self.mode == "vljepa_bridge" and self.bridge is not None:
+            tt = target_text_feats.detach() if isinstance(target_text_feats, torch.Tensor) else torch.as_tensor(target_text_feats, dtype=torch.float32)
+            z_t, _ = self.bridge.encode_target(tt.to(device=self.device, dtype=torch.float32))
+            t_np = z_t.detach().cpu().numpy().astype(np.float32)
+        else:
+            t_np = target_text_feats.detach().cpu().float().numpy() if isinstance(target_text_feats, torch.Tensor) else np.asarray(target_text_feats, dtype=np.float32)
+            t_np = t_np / np.maximum(np.linalg.norm(t_np, axis=-1, keepdims=True), 1e-8)
+        return (t_np @ z_v).astype(np.float32)
+
+    def status_dict(self) -> Dict[str, Any]:
+        """
+        @brief Return JSON-serializable telemetry snapshot for `AsgardEndosymbioticRuntime.status_snapshot()`.
+        @invariant Read-only accessor.
+        """
+        bridge_params = int(sum(p.numel() for p in self.bridge.parameters())) if self.bridge is not None else 0
+        return {
+            "mode": self.mode,
+            "threshold": round(float(self.threshold), 6),
+            "ema_alpha": round(float(self.ema_alpha), 4),
+            "device": str(self.device),
+            "bridge_params": bridge_params,
+            "bridge_vis_dim": self.bridge.vis_dim if self.bridge is not None else None,
+            "bridge_latent_dim": self.bridge.latent_dim if self.bridge is not None else None,
+            "checkpoint_model_id": self.checkpoint_model_id,
+            "frames_seen": self.frames_seen,
+            "decodes_so_far": self.decodes_so_far,
+            "decode_reduction_x": round(float(self.frames_seen) / max(1, self.decodes_so_far), 3) if self.frames_seen > 0 else 1.0,
+        }
+
+
 def run_local_gate_j4_unit_test() -> Dict[str, Any]:
     """
     @brief Self-contained CPU/GPU unit test verifying Gate J4 VL-JEPA Bridge convergence,
@@ -676,12 +914,43 @@ def run_local_gate_j4_unit_test() -> Dict[str, Any]:
     ci_mtp = paired_bootstrap_ci(mtp_scores["main_plus_mtp_gated"]["_r1_hits"], mtp_scores["main_only"]["_r1_hits"])
     assert mtp_scores["main_plus_mtp_gated"]["r_at_1"] > mtp_scores["main_only"]["r_at_1"], "MTP fusion failed sanity lift!"
 
+    # 4. Verify SelectiveVisualMonitor online API + checkpoint roundtrip in both modes
+    import tempfile
+
+    mon_raw = SelectiveVisualMonitor(mode="raw_visual_mean", threshold=0.25, ema_alpha=0.65)
+    e0 = np.eye(16, dtype=np.float32)[0]
+    e1 = np.eye(16, dtype=np.float32)[1]
+    d0 = mon_raw.step(e0)
+    d1 = mon_raw.step(e0 + 0.01 * e1)
+    d2 = mon_raw.step(e1)
+    assert d0.should_decode is True and d1.should_decode is False and d2.should_decode is True
+    assert d2.frames_seen == 3 and d2.decodes_so_far == 2
+
+    with tempfile.TemporaryDirectory() as td:
+        ckpt_p = Path(td) / "test_bridge.pt"
+        torch.save(
+            {
+                "state_dict": bridge.state_dict(),
+                "config": {"vis_dim": d_v, "txt_dim": d_t, "latent_dim": 64, "hidden_dim": 128, "query_dim": d_q, "num_heads": 4, "dropout": 0.10},
+                "selective_threshold_tau": float(tau_jepa),
+                "model_id": "synthetic-unit",
+            },
+            ckpt_p,
+        )
+        mon_br = SelectiveVisualMonitor.from_bridge_checkpoint(ckpt_p, device="cpu")
+        bd0 = mon_br.step(vis_seq[n_train], query_feats=qry_vec[n_train])
+        bd1 = mon_br.step(vis_seq[n_train], query_feats=qry_vec[n_train])
+        assert bd0.should_decode is True and bd1.should_decode is False and bd1.shift_score < 1e-4
+        sims = mon_br.score_against_targets(vis_seq[n_train], txt_vec[n_train : n_train + 8], query_feats=qry_vec[n_train])
+        assert int(np.argmax(sims)) == 0, f"SelectiveVisualMonitor zero-decode top-1 mismatch: {sims}"
+
     return {
         "vljepa_synthetic_retrieval": {k: v for k, v in ret.items() if not k.startswith("_")},
         "selective_decoding_pixel": res_pix.__dict__,
         "selective_decoding_vljepa": res_jepa.__dict__,
         "mtp_3arm_r1": {m: mtp_scores[m]["r_at_1"] for m in mtp_scores},
         "mtp_fused_vs_main_ci": ci_mtp,
+        "monitor_bridge_status": mon_br.status_dict(),
     }
 
 

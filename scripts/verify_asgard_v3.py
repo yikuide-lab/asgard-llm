@@ -72,6 +72,7 @@ EMPIRICAL_ARTIFACTS: List[str] = [
     "runs/gate3/gate3_qwen38_27b_results.json",
     "runs/gate3/gate3_olmo31_32b_results.json",
     "runs/gate4_local_runtime/gate4_local_runtime_results.json",
+    "runs/gate4_local_runtime/gate4_v41_local_bench_results.json",
     "runs/gate_j0_falsification/gate_j0_falsification_results.json",
     "runs/gate_j0_falsification/gate_j0b15_collapse_audit_results.json",
     "runs/gate_j1_blind/gate_j1_blind_results.json",

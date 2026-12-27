@@ -499,6 +499,7 @@ class AsgardEndosymbioticRuntime:
         self.proxies: Dict[str, EpigeneticLinearProxy] = {}
         self.plasmids: Dict[str, PlasmidEntry] = {}
         self.router: Optional[SerializableB1ZeroLagRouter] = None
+        self.visual_monitor: Optional[Any] = None
         self._base_hashes: Dict[str, str] = {}
         self._lock = threading.RLock()
 
@@ -1510,6 +1511,37 @@ class AsgardEndosymbioticRuntime:
                 audit_scores=audit_scores,
             )
 
+    def attach_visual_monitor(self, monitor: Any) -> Dict[str, Any]:
+        """
+        @brief Attach a Gate J4 `SelectiveVisualMonitor` (`raw_visual_mean` or `vljepa_bridge`) to the runtime.
+        @param monitor [IN] Initialized `SelectiveVisualMonitor` instance (or `None` to detach).
+        @invariant Thread-safe via `_lock`; never mutates frozen LLM base weights.
+        """
+        with self._lock:
+            self.visual_monitor = monitor
+            return monitor.status_dict() if monitor is not None else {"attached": False}
+
+    def step_visual_monitor(
+        self,
+        vis_feats: Any,
+        query_feats: Optional[Any] = None,
+        reset: bool = False,
+    ) -> Dict[str, Any]:
+        """
+        @brief Advance the attached `SelectiveVisualMonitor` by one streaming visual frame.
+        @param vis_feats [IN] Pooled `[D]` or token-sequence `[N_v, D]` visual features.
+        @param query_feats [IN] Optional query embedding `[D_q]`.
+        @param reset [IN] If True, resets online anchor/EMA state before processing this frame.
+        @invariant Thread-safe via `_lock`; raises `RuntimeError` if no visual monitor is attached.
+        """
+        with self._lock:
+            if self.visual_monitor is None:
+                raise RuntimeError("No SelectiveVisualMonitor attached to runtime.")
+            if reset:
+                self.visual_monitor.reset()
+            dec = self.visual_monitor.step(vis_feats, query_feats=query_feats)
+            return asdict(dec)
+
     def status_snapshot(self) -> Dict[str, Any]:
         """
         @brief Return JSON-serializable runtime telemetry including VRAM, active plasmid, and vault entries.
@@ -1527,6 +1559,7 @@ class AsgardEndosymbioticRuntime:
                 "router_domains": list(self.router.domain_names) if self.router is not None else [],
                 "router_whitened_proj_dim": self.router.whitened_proj_dim if self.router is not None else None,
                 "router_early_exit_layer": self.router.early_exit_layer if self.router is not None else None,
+                "visual_monitor": self.visual_monitor.status_dict() if self.visual_monitor is not None else None,
                 "loaded_plasmids": {k: asdict(v) for k, v in self.plasmids.items()},
                 "vram_alloc_gib": vram_alloc,
                 "vram_peak_gib": vram_peak,
