@@ -61,6 +61,97 @@ def _apply_whitening_factor(
     return s0 * x + v_basis @ ((s_k - s0).unsqueeze(1) * proj)
 
 
+def merge_balanced_anchor_factors(
+    domain_factors: Sequence[AnchorSubspaceFactor],
+    domain_weights: Optional[Sequence[float]] = None,
+    max_components: int = 64,
+    normalize_trace: bool = True,
+) -> AnchorSubspaceFactor:
+    """
+    @brief Exactly merge multiple domain AnchorSubspaceFactors into a balanced multi-regime covariance factor
+           Sigma_mix = sum_c w_c Sigma_{X,c} via reduced QR-SVD without materializing [d_in, d_in].
+    @param domain_factors [IN] Non-empty sequence of per-domain AnchorSubspaceFactor sharing `d_in`.
+    @param domain_weights [IN] Optional mixing weights w_c (defaults to equal 1/C across regimes).
+    @param max_components [IN] Maximum top eigen-components retained in the merged low-rank factor.
+    @param normalize_trace [IN] If True, rescales each domain to unit trace before mixing so no single
+                                high-energy regime drowns out OOD regimes (V4.2 anti-OOD outlier drift).
+    @invariant Exact equality M M^T == sum_c w_c V_c diag(ev_c) V_c^T in O(d_in * (sum k_c)^2).
+    """
+    assert len(domain_factors) >= 1, "Need at least one AnchorSubspaceFactor to merge."
+    if len(domain_factors) == 1:
+        return domain_factors[0]
+
+    c_cnt = len(domain_factors)
+    if domain_weights is None:
+        weights = [1.0 / float(c_cnt)] * c_cnt
+    else:
+        w_sum = sum(max(float(w), 0.0) for w in domain_weights)
+        weights = [max(float(w), 0.0) / max(w_sum, 1e-12) for w in domain_weights]
+
+    d_in = int(domain_factors[0].d_in)
+    mean_trace = sum(max(float(f.total_trace), 1e-12) for f in domain_factors) / float(c_cnt)
+    cols: List[torch.Tensor] = []
+    tot_tokens = 0
+    tot_trace = 0.0
+    for fac, w in zip(domain_factors, weights):
+        if w <= 1e-12 or fac.v_basis.numel() == 0:
+            continue
+        assert int(fac.d_in) == d_in, f"Dimension mismatch: {fac.d_in} vs {d_in}"
+        v_c = fac.v_basis.detach().to(device="cpu", dtype=torch.float32)
+        ev_c = fac.eigvals.detach().to(device="cpu", dtype=torch.float32).clamp_min(0.0)
+        scale = (mean_trace / max(float(fac.total_trace), 1e-12)) if normalize_trace else 1.0
+        eff_w = w * scale
+        cols.append(v_c * torch.sqrt(ev_c * eff_w).unsqueeze(0))
+        tot_tokens += int(fac.num_tokens)
+        tot_trace += float(fac.total_trace) * eff_w
+
+    m_cat = torch.cat(cols, dim=1)  # [d_in, sum_k]
+    q_m, r_m = torch.linalg.qr(m_cat, mode="reduced")
+    u_r, s_r, _ = torch.linalg.svd(r_m, full_matrices=False)
+    k_keep = min(int(max_components), int(s_r.numel()), d_in)
+    v_mix = (q_m @ u_r[:, :k_keep]).contiguous()
+    ev_mix = (s_r[:k_keep] ** 2).contiguous()
+    return AnchorSubspaceFactor(
+        bucket_key=domain_factors[0].bucket_key,
+        d_in=d_in,
+        num_tokens=tot_tokens,
+        v_basis=v_mix,
+        eigvals=ev_mix,
+        total_trace=max(tot_trace, float(ev_mix.sum().item())),
+    )
+
+
+def merge_balanced_factor_maps(
+    domain_factor_maps: Sequence[Dict[str, AnchorSubspaceFactor]],
+    domain_weights: Optional[Sequence[float]] = None,
+    max_components: int = 64,
+    normalize_trace: bool = True,
+) -> Dict[str, AnchorSubspaceFactor]:
+    """
+    @brief Merge per-domain layer-bucket AnchorSubspaceFactor dictionaries into one balanced Sigma_mix map.
+    @param domain_factor_maps [IN] Sequence of dicts mapping canonical_bucket_key -> AnchorSubspaceFactor.
+    @param domain_weights [IN] Optional mixing weights per domain.
+    @invariant Preserves all buckets present in at least one domain map.
+    """
+    all_keys = sorted(set().union(*(m.keys() for m in domain_factor_maps)))
+    merged: Dict[str, AnchorSubspaceFactor] = {}
+    for k in all_keys:
+        facs: List[AnchorSubspaceFactor] = []
+        wts: List[float] = []
+        for idx, dm in enumerate(domain_factor_maps):
+            if k in dm:
+                facs.append(dm[k])
+                wts.append(1.0 if domain_weights is None else float(domain_weights[idx]))
+        if facs:
+            merged[k] = merge_balanced_anchor_factors(
+                facs,
+                domain_weights=wts,
+                max_components=max_components,
+                normalize_trace=normalize_trace,
+            )
+    return merged
+
+
 def compute_layer_whitened_spectrum(
     member_factors: Sequence[Tuple[torch.Tensor, torch.Tensor]],
     member_weights: Sequence[float],
@@ -505,6 +596,44 @@ def run_local_b2_synthetic_unit_test() -> Dict[str, Any]:
     assert out["cholesky_b2_r16"]["mean_act_rel_err"] < out["unweighted_r16"]["mean_act_rel_err"]
     assert out["cholesky_clipped_b2_r16"]["mean_act_rel_err"] < out["diagonal_rms_r16"]["mean_act_rel_err"]
     assert out["cholesky_clipped_hetero_r16"]["total_params"] <= out["unweighted_r16"]["total_params"]
+
+    # V4.2 Multi-regime OOD outlier-drift immunity check: Sigma_mix vs single-domain whitening
+    gen = torch.Generator(device="cpu").manual_seed(7)
+    d_m = 256
+    raw_members = [(torch.randn(d_m, 16, generator=gen), torch.randn(16, d_m, generator=gen)) for _ in range(4)]
+    dw = sum(b @ a for b, a in raw_members) / 4.0
+    s_id = (torch.arange(1, d_m + 1, dtype=torch.float32) ** -0.75)
+    s_id[:5] *= 15.0
+    s_ood = (torch.arange(1, d_m + 1, dtype=torch.float32) ** -0.75)
+    s_ood[10:15] *= 15.0
+    x_id = torch.randn(d_m, 1024, generator=gen) * s_id.unsqueeze(1)
+    x_ood = torch.randn(d_m, 1024, generator=gen) * s_ood.unsqueeze(1)
+
+    def _to_factor(x_mat: torch.Tensor, tag: str) -> AnchorSubspaceFactor:
+        xs = x_mat / math.sqrt(float(x_mat.shape[1]))
+        u_x, sv_x, _ = torch.linalg.svd(xs, full_matrices=False)
+        k_use = min(64, int(sv_x.numel()))
+        ev_x = sv_x[:k_use] ** 2
+        return AnchorSubspaceFactor(tag, d_m, int(x_mat.shape[1]), u_x[:, :k_use].contiguous(), ev_x, float((xs ** 2).sum().item()))
+
+    fac_id = _to_factor(x_id, "id")
+    fac_ood = _to_factor(x_ood, "ood")
+    fac_mix = merge_balanced_anchor_factors([fac_id, fac_ood], max_components=64, normalize_trace=True)
+    _, c_single = compute_layer_whitened_spectrum(raw_members, [0.25] * 4, fac_id, method="cholesky_whitened_b2", damping_ratio=1e-4)
+    _, c_bal = compute_layer_whitened_spectrum(raw_members, [0.25] * 4, fac_mix, method="cholesky_whitened_b2", damping_ratio=1e-4)
+    r_single = materialize_consolidated_layer("ood_test", c_single, 16)
+    r_bal = materialize_consolidated_layer("ood_test", c_bal, 16)
+    w_s = r_single.lora_b @ r_single.lora_a
+    w_b = r_bal.lora_b @ r_bal.lora_a
+    err_s_ood = float(torch.linalg.norm(dw @ x_ood - w_s @ x_ood) / torch.linalg.norm(dw @ x_ood))
+    err_b_ood = float(torch.linalg.norm(dw @ x_ood - w_b @ x_ood) / torch.linalg.norm(dw @ x_ood))
+    err_b_id = float(torch.linalg.norm(dw @ x_id - w_b @ x_id) / torch.linalg.norm(dw @ x_id))
+    assert err_b_ood < err_s_ood * 0.5, f"Balanced Sigma_mix failed OOD protection: single={err_s_ood:.4f} bal={err_b_ood:.4f}"
+    out["v42_balanced_ood_check"] = {
+        "single_domain_ood_err": round(err_s_ood, 5),
+        "balanced_mix_id_err": round(err_b_id, 5),
+        "balanced_mix_ood_err": round(err_b_ood, 5),
+    }
     return out
 
 

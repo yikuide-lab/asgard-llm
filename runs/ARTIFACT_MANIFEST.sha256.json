@@ -1,8 +1,8 @@
 {
   "overall_pass": true,
-  "elapsed_sec": 27.98,
+  "elapsed_sec": 40.14,
   "syntax": {
-    "checked_files": 40,
+    "checked_files": 45,
     "failed_files": 0,
     "errors": [],
     "pass": true
@@ -12,7 +12,7 @@
       "name": "Gate 0: MVK Sandbox & Anti-Leakage",
       "cmd": "mvk_gate1/mvk_self_boost.py --self-check",
       "exit_code": 0,
-      "elapsed_sec": 3.07,
+      "elapsed_sec": 3.08,
       "pass": true,
       "tail": [
         "[Gate 0 PASS] Sandbox isolation, AST dedup, unbiased pass@k & atomic resume state verified."
@@ -22,17 +22,18 @@
       "name": "Gate 0: E2E 6-Stage State Machine",
       "cmd": "src/asgard_e2e_test.py",
       "exit_code": 0,
-      "elapsed_sec": 2.38,
+      "elapsed_sec": 2.66,
       "pass": true,
       "tail": [
-        "[asgard_e2e_test PASS] All 6 stages + post-hoc cascade rollback verified."
+        "If you want to use the NVIDIA GeForce GTX 1080 Ti GPU with PyTorch, please check the instructions at https://pytorch.org/get-started/locally/",
+        "queued_call()"
       ]
     },
     {
       "name": "Gate 0/2B: ChunkedVIB Gradient Exactness",
       "cmd": "src/asgard_vib_chunked.py",
       "exit_code": 0,
-      "elapsed_sec": 0.91,
+      "elapsed_sec": 1.07,
       "pass": true,
       "tail": [
         "[asgard_vib_chunked PASS | dense] |dLoss|=4.77e-07 | |dGrad_h|=4.42e-09 | |dGrad_W|=1.49e-08",
@@ -40,20 +41,30 @@
       ]
     },
     {
-      "name": "Gate 2B: Soft Null-Space & Q-INT4 Anti-Resurrection",
-      "cmd": "src/asgard_purify_2b.py",
+      "name": "Gate 2A V4.2: QNI Cone, TwoNN/GRIDE & FWER CUSUM",
+      "cmd": "src/asgard_telemetry_2a.py",
       "exit_code": 0,
-      "elapsed_sec": 0.91,
+      "elapsed_sec": 1.16,
       "pass": true,
       "tail": [
-        "[Gate 2B Low-Rank Unit Test PASS] woodbury_err<1e-6 | hard_anc_red=30.6x | soft_anc_red=168.1x (retained=0.941) | INT4_sub_half=94.4% | naive_INT4_leak=0.2053 -> A1_aware=0.000042 (4906x reduction, overhead=1.56%)"
+        "[Gate 2A V4.2 Unit Test PASS] cone_rank=64 erank=9.73 sigma_W2=0.270 (iso=0.000) | TwoNN(10D)=9.82 GRIDE(2,4)=8.78 | FWER_h=5.273"
       ]
     },
     {
-      "name": "Gate 2C: Foraging, CFT, PoisonedFL & SHA-256 Lineage",
+      "name": "Gate 2B: Soft Null-Space & Dual-Rot Q-INT4 Anti-Resurrection",
+      "cmd": "src/asgard_purify_2b.py",
+      "exit_code": 0,
+      "elapsed_sec": 1.05,
+      "pass": true,
+      "tail": [
+        "[Gate 2B Low-Rank Unit Test PASS] woodbury_err<1e-6 | hard_anc_red=30.6x | soft_anc_red=168.1x (retained=0.941) | INT4_sub_half=94.4% | naive_INT4_leak=0.2053 -> A1_aware=0.000042 (4906x reduction, overhead=1.56%) | V4.2_DualRot_INT4 err=0.2869->0.0965 leak=0.0455->4.78e-17"
+      ]
+    },
+    {
+      "name": "Gate 2C: Foraging, CFT, PoisonedFL, GAP & SHA-256 Lineage",
       "cmd": "src/asgard_digest_2c.py",
       "exit_code": 0,
-      "elapsed_sec": 0.85,
+      "elapsed_sec": 1.01,
       "pass": true,
       "tail": [
         "}",
@@ -64,11 +75,11 @@
       "name": "Gate 2D: B2 Cholesky-Clipped Consolidation",
       "cmd": "src/asgard_consolidate_2d.py runs/p1b_t4_v4/cum/lora_gen_3 runs/p1b_t4_v4/newonly/lora_gen_3",
       "exit_code": 0,
-      "elapsed_sec": 0.92,
+      "elapsed_sec": 1.45,
       "pass": true,
       "tail": [
         "}",
-        "[Gate 2D Local Synthetic B2 Consolidation Audit PASS]"
+        "[Gate 2D Local Real-Weight B2 Consolidation Audit PASS]"
       ]
     },
     {
@@ -86,7 +97,7 @@
       "name": "Pillar 3 L3-V2: Execution-Oracle AZR & Anti-Contam",
       "cmd": "src/asgard_azr_forage_p3.py",
       "exit_code": 0,
-      "elapsed_sec": 2.23,
+      "elapsed_sec": 2.4,
       "pass": true,
       "tail": [
         "[Gate L3-0 + L3-V2 PASS] AZR self-check passed (clean_ngram=0.0, clean_ast=0.1091, oracle_io=6, top_cat=('str_sliding', 0.096528))"
@@ -106,27 +117,38 @@
       "name": "Gate 2F: Zero-Data Symbolic Logic-AZR & B1-ZeroLag Router",
       "cmd": "src/asgard_logic_azr.py",
       "exit_code": 0,
-      "elapsed_sec": 0.14,
+      "elapsed_sec": 0.17,
       "pass": true,
       "tail": [
         "[Gate 2F-0 PASS] Logic-AZR 4/4 symbolic oracle ({'logic_bool': 'False', 'logic_truth_liar': 'No', 'logic_navigate': 'Yes', 'logic_swap_track': '(B)'}), BBH grader, anti-contam (blocked=1.0), Logic-CFT & B1-ZeroLag router ({'num_domains': 4, 'max_inter_centroid_cos': 0.0425, 'mean_inter_centroid_cos': -0.0031}) verified."
       ]
     },
     {
+      "name": "Gate 3 V4.2: Qwen3.8-27B QLoRA & DeltaNet S_t FP32 Sentinel",
+      "cmd": "src/asgard_qwen38_qlora.py",
+      "exit_code": 0,
+      "elapsed_sec": 3.6,
+      "pass": true,
+      "tail": [
+        "downgrade to 'numpy<2' or try to upgrade the affected module.",
+        "We expect that some modules will need time to support NumPy 2."
+      ]
+    },
+    {
       "name": "Gate 4: Zero-PEFT Endosymbiotic Runtime & O(1) Switch",
       "cmd": "src/asgard_runtime.py",
       "exit_code": 0,
-      "elapsed_sec": 0.93,
+      "elapsed_sec": 1.11,
       "pass": true,
       "tail": [
-        "[Gate 4-0 PASS] Zero-PEFT EpigeneticLinearProxy (max_err=1.19e-07), O(1) switch (0.26 us/switch), SHA-256 integrity (6 layers), live Gate 2B surgery (10.13x), live B2 consolidation, v1/v2 whitened early-exit router & Frozen-Core Self-Audit verified."
+        "[Gate 4-0 PASS] Zero-PEFT EpigeneticLinearProxy (max_err=1.19e-07), O(1) switch (0.26 us/switch), SHA-256 integrity (6 layers), live Gate 2B surgery (10.13x), live B2 + balanced consolidation, v1/v2 whitened early-exit router, GAP composite audit & Frozen-Core Self-Audit verified."
       ]
     },
     {
       "name": "Gate 4: OpenAI HTTP Server Multi-Turn & Protocol Smoke",
       "cmd": "scripts/asgard_serve.py --self-test",
       "exit_code": 0,
-      "elapsed_sec": 1.45,
+      "elapsed_sec": 1.82,
       "pass": true,
       "tail": [
         "[asgard_serve] 127.0.0.1 - \"POST /v1/asgard/visual_step HTTP/1.1\" 200 -",
@@ -137,75 +159,80 @@
       "name": "Gate J0: EppsPulleySIGReg, OutlierWhitened & Zero-PEFT LoRA",
       "cmd": "src/asgard_jepa_j0.py",
       "exit_code": 0,
-      "elapsed_sec": 2.52,
+      "elapsed_sec": 3.57,
       "pass": true,
       "tail": [
-        "[Gate J0-0 PASS] EppsPulleySIGReg (iso=0.891 vs col=91.72), OutlierWhitened (max_cos=-0.3031), SIGRegRouter (max_cos=-0.2088), zero-PEFT LoRA SHA-256 verified."
+        "If you want to use the NVIDIA GeForce GTX 1080 Ti GPU with PyTorch, please check the instructions at https://pytorch.org/get-started/locally/",
+        "queued_call()"
       ]
     },
     {
       "name": "Gate J1: 3-Arm JEPA Blind Harness & Bootstrap CI",
       "cmd": "mvk_gate1/run_gate_j1_blind_colab.py --self-test",
       "exit_code": 0,
-      "elapsed_sec": 1.75,
+      "elapsed_sec": 2.48,
       "pass": true,
       "tail": [
-        "[Gate J1-0 PASS] 3-arm training loop (none/mean_sigreg/mean_infonce), dev retrieval & bootstrap CI verified on CPU."
+        "If you want to use the NVIDIA GeForce GTX 1080 Ti GPU with PyTorch, please check the instructions at https://pytorch.org/get-started/locally/",
+        "queued_call()"
       ]
     },
     {
       "name": "Gate J2: 1-Step SIGReg Latent Verifier & Anti-Bias Audit",
       "cmd": "src/asgard_jepa_j2.py",
       "exit_code": 0,
-      "elapsed_sec": 2.34,
+      "elapsed_sec": 3.24,
       "pass": true,
       "tail": [
-        "[Gate J2 Core PASS] n_params=1217 | test_rerank@1=0.9688 (mean=0.5000, lift=+0.4688, 95%CI=[+0.4062,+0.5000], intra_AUROC=0.9082)"
+        "If you want to use the NVIDIA GeForce GTX 1080 Ti GPU with PyTorch, please check the instructions at https://pytorch.org/get-started/locally/",
+        "queued_call()"
       ]
     },
     {
       "name": "Gate J2: Reranker & Hard-Negative Falsification Harness",
       "cmd": "mvk_gate1/run_gate_j2_reranker_colab.py --self-test",
       "exit_code": 0,
-      "elapsed_sec": 1.99,
+      "elapsed_sec": 2.19,
       "pass": true,
       "tail": [
-        "[Gate J2-0 PASS] B6 hardneg loop, joint 1-pass extractor, 1-step verifier (n_params=1361) & bootstrap suite verified on CPU."
+        "If you want to use the NVIDIA GeForce GTX 1080 Ti GPU with PyTorch, please check the instructions at https://pytorch.org/get-started/locally/",
+        "queued_call()"
       ]
     },
     {
       "name": "Gate J3: On-Policy RFT+CFT x InfoNCE & Self-Audit Harness",
       "cmd": "mvk_gate1/run_gate_j3_onpolicy_fusion_colab.py --self-test",
       "exit_code": 0,
-      "elapsed_sec": 1.77,
+      "elapsed_sec": 2.19,
       "pass": true,
       "tail": [
-        "[Gate J3-0 PASS] On-Policy RFT+CFT (+InfoNCE) loop, frozen-vs-active logprob scorer & bootstrap audit verified on CPU."
+        "If you want to use the NVIDIA GeForce GTX 1080 Ti GPU with PyTorch, please check the instructions at https://pytorch.org/get-started/locally/",
+        "queued_call()"
       ]
     },
     {
       "name": "Gate J4: 27B VL-JEPA Bridge, Selective Decoding & H-MTP",
       "cmd": "src/asgard_jepa_j4.py",
       "exit_code": 0,
-      "elapsed_sec": 3.59,
+      "elapsed_sec": 5.65,
       "pass": true,
       "tail": [
-        "}",
-        "[Gate J4 Local VL-JEPA + MTP + Selective Decoding Unit Audit PASS]"
+        "If you want to use the NVIDIA GeForce GTX 1080 Ti GPU with PyTorch, please check the instructions at https://pytorch.org/get-started/locally/",
+        "queued_call()"
       ]
     }
   ],
   "empirical_artifacts": {
-    "total_expected": 22,
-    "verified_valid": 22,
+    "total_expected": 23,
+    "verified_valid": 23,
     "pass": true,
     "artifacts": [
       {
         "path": "runs/gate2a/gate2a_empirical_results.json",
         "exists": true,
         "valid_json": true,
-        "bytes": 90584,
-        "sha256": "c36a9109d7a52f932eb42b142abd7906141e3c67afdc1685556c118e1bb5b8e1",
+        "bytes": 90916,
+        "sha256": "c21d12d6cc187fb9ebc2946c603e4ade4121a3a3b6c642d4dda1ecae7c34a835",
         "top_keys_preview": [
           "exp1_trajectories",
           "exp2_lora_spectra",
@@ -461,6 +488,23 @@
           "gate",
           "hardware",
           "total_elapsed_sec"
+        ]
+      },
+      {
+        "path": "runs/gate4_local_runtime/gate4_v42_geometry_security_results.json",
+        "exists": true,
+        "valid_json": true,
+        "bytes": 18453,
+        "sha256": "1763b301a77a859bea638310aa20111e773bfa766eff2596d6073ccfa368b283",
+        "top_keys_preview": [
+          "base_model",
+          "base_sha256_integrity",
+          "g42_1_qni_and_gride",
+          "g42_2_dual_protected_int4",
+          "g42_3_gap_composite_audit",
+          "g42_4_balanced_multidomain_b2",
+          "g42_5_gate3_qwen38_sentinel",
+          "gate"
         ]
       },
       {

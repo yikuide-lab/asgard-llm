@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Dict, List, Optional, Tuple, Union
+from typing import Any, Dict, List, Optional, Tuple, Union
 
 import torch
 import torch.nn as nn
@@ -18,7 +18,12 @@ try:
 except ImportError:
     _BNB_QUANT_TYPES = ()
 
-from asgard_qwen38_host import Qwen38AsgardHost, Qwen38HostConfig, Qwen38MTPSidecar
+try:
+    from asgard_qwen38_host import Qwen38AsgardHost, Qwen38HostConfig, Qwen38MTPSidecar
+except ImportError:  # Allows zero-PEFT sentinel audits without peft installed
+    Qwen38AsgardHost = Any  # type: ignore[misc,assignment]
+    Qwen38HostConfig = Any  # type: ignore[misc,assignment]
+    Qwen38MTPSidecar = Any  # type: ignore[misc,assignment]
 
 
 @dataclass
@@ -30,6 +35,7 @@ class Qwen38QLoRAConfig:
     bnb_4bit_quant_storage: torch.dtype = torch.uint8
     skip_kv_proj: bool = False
     skip_mtp: bool = True
+    allow_4bit_linear_attn_ablation: bool = False
     offload_visual_to_cpu: bool = False
     offload_deltanet_to_cpu: bool = False
     offload_io_to_cpu: bool = False
@@ -48,7 +54,12 @@ def _build_meta_model_from_config(cfg):
     return AutoModelForCausalLM.from_config(cfg)
 
 
-def discover_qlora_skip_modules(model_id_or_dir: str, skip_kv_proj: bool = False, skip_mtp: bool = True) -> List[str]:
+def discover_qlora_skip_modules(
+    model_id_or_dir: str,
+    skip_kv_proj: bool = False,
+    skip_mtp: bool = True,
+    allow_4bit_linear_attn_ablation: bool = False,
+) -> List[str]:
     cfg = AutoConfig.from_pretrained(model_id_or_dir)
     if init_empty_weights is not None:
         with init_empty_weights():
@@ -62,7 +73,7 @@ def discover_qlora_skip_modules(model_id_or_dir: str, skip_kv_proj: bool = False
         if not isinstance(mod, nn.Linear):
             continue
         if (
-            "linear_attn" in full_name
+            ((not allow_4bit_linear_attn_ablation) and "linear_attn" in full_name)
             or full_name.endswith("self_attn.q_proj")
             or (skip_kv_proj and (full_name.endswith("self_attn.k_proj") or full_name.endswith("self_attn.v_proj")))
             or "visual" in full_name
@@ -71,7 +82,9 @@ def discover_qlora_skip_modules(model_id_or_dir: str, skip_kv_proj: bool = False
         ):
             exact_names.add(full_name)
 
-    base_patterns = {"linear_attn", "q_proj", "visual", "model.visual", "lm_head"}
+    base_patterns = {"q_proj", "visual", "model.visual", "lm_head"}
+    if not allow_4bit_linear_attn_ablation:
+        base_patterns.add("linear_attn")
     if skip_kv_proj: base_patterns.update({"k_proj", "v_proj"})
     if skip_mtp: base_patterns.add("mtp")
     del meta_model
@@ -109,7 +122,37 @@ def prepare_qlora_model_targeted(base_model: nn.Module, keep_norms_fp32: bool = 
             base_model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
 
 
-def verify_qlora_quant_invariants(model: nn.Module, skip_kv_proj: bool = False) -> Dict[str, object]:
+def audit_qwen38_dtype_map(
+    module_dtypes: Dict[str, str],
+    allow_4bit_linear_attn_ablation: bool = False,
+) -> List[str]:
+    """
+    @brief Pure-metadata sentinel auditing Qwen3.8-27B quantization & DeltaNet state precision invariants.
+    @param module_dtypes [IN] Mapping of module/state name -> dtype tag ('bf16', 'fp32', 'nf4', 'int4', ...).
+    @param allow_4bit_linear_attn_ablation [IN] Opt-in flag (arXiv:2609.04098) permitting calibrated 4-bit
+           linear_attn projections while keeping fused-gate q_proj/vocab/mtp.fc BF16 and recurrent S_t FP32.
+    @invariant Always rejects low-bit q_proj, embed_tokens, lm_head, mtp.fc, and non-FP32 recurrent_state S_t.
+    """
+    violations: List[str] = []
+    for name, dtype in module_dtypes.items():
+        d_low = str(dtype).lower()
+        is_lowbit = d_low in {"nf4", "int4", "fp4", "nvfp4", "int8"}
+        if ("self_attn.q_proj" in name or name.endswith(".q_proj")) and is_lowbit:
+            violations.append(f"HARD_VIOLATION: fused-gate q_proj must stay BF16 ({name}={dtype})")
+        if ("embed_tokens" in name or "lm_head" in name or "mtp.fc" in name) and is_lowbit:
+            violations.append(f"HARD_VIOLATION: vocab/mtp.fc must stay BF16 ({name}={dtype})")
+        if "recurrent_state" in name and d_low != "fp32":
+            violations.append(f"HARD_VIOLATION: DeltaNet recurrent state S_t must stay FP32 ({name}={dtype})")
+        if "linear_attn" in name and "recurrent_state" not in name and is_lowbit and not allow_4bit_linear_attn_ablation:
+            violations.append(f"POLICY_VIOLATION: linear_attn quantized without ablation flag ({name}={dtype})")
+    return violations
+
+
+def verify_qlora_quant_invariants(
+    model: nn.Module,
+    skip_kv_proj: bool = False,
+    allow_4bit_linear_attn_ablation: bool = False,
+) -> Dict[str, object]:
     if not _BNB_QUANT_TYPES:
         raise RuntimeError("bitsandbytes is required.")
     nf4_params = bf16_only = fp16_only = fp32_params = quantized_targets_ok = skipped_linear_count = 0
@@ -117,7 +160,8 @@ def verify_qlora_quant_invariants(model: nn.Module, skip_kv_proj: bool = False) 
         is_quant = isinstance(mod, _BNB_QUANT_TYPES)
         is_plain = isinstance(mod, nn.Linear) and not is_quant
         must_skip = (
-            "linear_attn" in full_name or full_name.endswith("self_attn.q_proj")
+            ((not allow_4bit_linear_attn_ablation) and "linear_attn" in full_name)
+            or full_name.endswith("self_attn.q_proj")
             or "visual" in full_name or "lm_head" in full_name or "mtp" in full_name
             or (skip_kv_proj and (full_name.endswith("self_attn.k_proj") or full_name.endswith("self_attn.v_proj")))
         )
@@ -204,7 +248,12 @@ def build_dense_io_cpu_offload_device_map(cfg_meta) -> Dict[str, object]:
 
 
 def load_safe_qlora_qwen38_host(qlora_cfg: Qwen38QLoRAConfig, host_cfg: Qwen38HostConfig) -> Tuple[Qwen38AsgardHost, Dict[str, object]]:
-    skip_modules = discover_qlora_skip_modules(qlora_cfg.model_id, qlora_cfg.skip_kv_proj, qlora_cfg.skip_mtp)
+    skip_modules = discover_qlora_skip_modules(
+        qlora_cfg.model_id,
+        qlora_cfg.skip_kv_proj,
+        qlora_cfg.skip_mtp,
+        allow_4bit_linear_attn_ablation=qlora_cfg.allow_4bit_linear_attn_ablation,
+    )
     bnb_cfg = build_safe_bnb_config(qlora_cfg, skip_modules)
     cfg_meta = AutoConfig.from_pretrained(qlora_cfg.model_id)
     is_vlm = hasattr(cfg_meta, "vision_config") or hasattr(cfg_meta, "text_config")
@@ -221,7 +270,11 @@ def load_safe_qlora_qwen38_host(qlora_cfg: Qwen38QLoRAConfig, host_cfg: Qwen38Ho
         qlora_cfg.model_id, quantization_config=bnb_cfg, dtype=qlora_cfg.bnb_4bit_compute_dtype,
         device_map=device_map, max_memory=qlora_cfg.max_memory, attn_implementation=qlora_cfg.attn_implementation,
     )
-    quant_report = verify_qlora_quant_invariants(base_model, skip_kv_proj=qlora_cfg.skip_kv_proj)
+    quant_report = verify_qlora_quant_invariants(
+        base_model,
+        skip_kv_proj=qlora_cfg.skip_kv_proj,
+        allow_4bit_linear_attn_ablation=qlora_cfg.allow_4bit_linear_attn_ablation,
+    )
     prepare_qlora_model_targeted(base_model, qlora_cfg.keep_norms_fp32, host_cfg.enable_gradient_checkpointing)
     want_mtp = host_cfg.load_mtp_sidecar
     patched = Qwen38HostConfig(**{**host_cfg.__dict__, "load_mtp_sidecar": False})
@@ -233,4 +286,40 @@ def load_safe_qlora_qwen38_host(qlora_cfg: Qwen38QLoRAConfig, host_cfg: Qwen38Ho
         host.mtp_sidecar = sidecar if loaded else None
         quant_report["mtp_sidecar_loaded_bf16"] = loaded
     quant_report["skip_module_entry_count"] = len(skip_modules)
+    quant_report["allow_4bit_linear_attn_ablation"] = bool(qlora_cfg.allow_4bit_linear_attn_ablation)
     return host, quant_report
+
+
+def run_local_gate3_qlora_sentinel_test() -> Dict[str, Any]:
+    """
+    @brief Zero-download CPU self-test verifying Gate 3 V4.2 Qwen3.8-27B quantization & DeltaNet S_t sentinels.
+    @invariant Asserts fused-gate q_proj/mtp.fc/lm_head hard BF16, recurrent_state S_t hard FP32, and gated linear_attn ablation.
+    """
+    sample_ablation = {
+        "model.layers.3.self_attn.q_proj": "bf16",
+        "model.layers.0.linear_attn.in_proj_qkv": "nf4",
+        "model.layers.0.linear_attn.recurrent_state": "fp32",
+        "model.layers.0.mlp.gate_proj": "nf4",
+        "mtp.fc": "bf16",
+        "lm_head": "bf16",
+    }
+    v_strict = audit_qwen38_dtype_map(sample_ablation, allow_4bit_linear_attn_ablation=False)
+    v_ablate = audit_qwen38_dtype_map(sample_ablation, allow_4bit_linear_attn_ablation=True)
+    assert len(v_strict) == 1 and "POLICY_VIOLATION" in v_strict[0]
+    assert len(v_ablate) == 0
+
+    bad_state = dict(sample_ablation)
+    bad_state["model.layers.0.linear_attn.recurrent_state"] = "int4"
+    bad_state["model.layers.3.self_attn.q_proj"] = "nf4"
+    v_hard = audit_qwen38_dtype_map(bad_state, allow_4bit_linear_attn_ablation=True)
+    assert len(v_hard) == 2 and all("HARD_VIOLATION" in x for x in v_hard)
+    return {
+        "strict_policy_violations": len(v_strict),
+        "ablation_policy_violations": len(v_ablate),
+        "hard_breach_caught_count": len(v_hard),
+    }
+
+
+if __name__ == "__main__":
+    res = run_local_gate3_qlora_sentinel_test()
+    print(f"[Gate 3 V4.2 QLoRA Sentinel PASS] {res}")

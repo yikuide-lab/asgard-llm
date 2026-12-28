@@ -1302,3 +1302,295 @@ class DualTrackGate2ABreaker:
         self.history.append(res)
         return res
 
+
+# =============================================================================
+# V4.2 Geometric Telemetry Upgrades (Bright-Ren-Wang arXiv:2612.31315)
+# - Quantitative Nonconcentration Index (QNI) sigma(W_m(r))
+# - Multi-Scale TwoNN / GRIDE Intrinsic Dimension Estimator
+# - Intra-Generation FWER-Calibrated Multi-Metric CUSUM
+# =============================================================================
+
+@dataclass
+class QNIDiagnostics:
+    """Quantitative Nonconcentration Index (QNI) summary for a set of high-dim directions."""
+
+    num_vectors: int
+    ambient_dim: int
+    m_plane: int
+    r_band: float
+    numerical_rank: int
+    effective_rank_vendi: float
+    top_m_energy_fraction: float
+    subspace_mass_sigma_wm_r: float
+
+
+def compute_qni_diagnostics(
+    vectors: np.ndarray | torch.Tensor,
+    m_plane: int = 2,
+    r_band: float = 0.25,
+    rank_tol: float = 1e-6,
+) -> QNIDiagnostics:
+    """
+    @brief Compute Quantitative Nonconcentration Index (QNI) detecting cone collapse missed by effective rank.
+    @param vectors [IN] 2D array/tensor of shape [N, D] representing direction vectors (rows).
+    @param m_plane [IN] Dimension of the principal subspace W_m used to measure cone concentration.
+    @param r_band [IN] Euclidean distance threshold r around unit-sphere subspace W_m.
+    @param rank_tol [IN] Eigenvalue tolerance for numerical rank count.
+    @invariant Read-only on inputs; uses exact thin SVD O(min(N, D)^2 max(N, D)) when D > N.
+    """
+    if isinstance(vectors, torch.Tensor):
+        v = vectors.detach().to(device="cpu", dtype=torch.float64).numpy()
+    else:
+        v = np.asarray(vectors, dtype=np.float64)
+    if v.ndim != 2 or v.shape[0] == 0 or v.shape[1] == 0:
+        raise ValueError(f"Expected non-empty 2D vectors [N, D], got shape={v.shape}")
+
+    n_vec, d_amb = int(v.shape[0]), int(v.shape[1])
+    norms = np.linalg.norm(v, axis=1, keepdims=True)
+    valid = norms[:, 0] > 1e-12
+    if not np.any(valid):
+        return QNIDiagnostics(n_vec, d_amb, m_plane, r_band, 0, 0.0, 0.0, 1.0)
+    u = v[valid] / norms[valid]
+    n_eff = int(u.shape[0])
+    m_eff = min(int(m_plane), n_eff, d_amb)
+
+    if n_eff > 2 * d_amb:
+        # Exact symmetric Gram eigendecomposition is ~10x faster than N x D SVD when N >> D
+        gram = (u.T @ u) / float(n_eff)
+        ev_raw, evec_raw = np.linalg.eigh(gram)
+        evals = np.maximum(ev_raw[::-1], 0.0)
+        wm = evec_raw[:, ::-1][:, :m_eff]
+    else:
+        _, svals, vh = np.linalg.svd(u, full_matrices=False)
+        evals = np.maximum((svals ** 2) / float(n_eff), 0.0)
+        wm = vh[:m_eff, :].T
+    total_e = float(evals.sum())
+    if total_e <= 1e-15:
+        return QNIDiagnostics(n_eff, d_amb, m_eff, r_band, 0, 0.0, 0.0, 1.0)
+
+    p = evals / total_e
+    p_pos = p[p > 1e-15]
+    erank = float(np.exp(-np.sum(p_pos * np.log(p_pos))))
+    proj = (u @ wm) @ wm.T
+    dists = np.linalg.norm(u - proj, axis=1)
+
+    return QNIDiagnostics(
+        num_vectors=n_eff,
+        ambient_dim=d_amb,
+        m_plane=m_eff,
+        r_band=float(r_band),
+        numerical_rank=int(np.sum(evals > rank_tol)),
+        effective_rank_vendi=erank,
+        top_m_energy_fraction=float(np.sum(evals[:m_eff]) / total_e),
+        subspace_mass_sigma_wm_r=float(np.mean(dists <= r_band)),
+    )
+
+
+def estimate_gride_id(
+    x: np.ndarray | torch.Tensor,
+    n1: int = 1,
+    n2: int = 2,
+    max_points: int = 2048,
+    seed: int = 42,
+) -> float:
+    """
+    @brief Estimate intrinsic dimension via TwoNN (n1=1, n2=2) or multi-scale GRIDE (n1 < n2).
+    @param x [IN] Point cloud [N, D] (hidden states or feature embeddings).
+    @param n1 [IN] Shorter neighbor rank index (>= 1, excluding self at 0).
+    @param n2 [IN] Longer neighbor rank index (> n1).
+    @param max_points [IN] Deterministic subsample cap to bound O(N^2) pairwise distances.
+    @invariant Read-only; returns NaN if insufficient non-degenerate neighbor ratios exist.
+    """
+    if isinstance(x, torch.Tensor):
+        arr = x.detach().to(device="cpu", dtype=torch.float64).numpy()
+    else:
+        arr = np.asarray(x, dtype=np.float64)
+    if arr.ndim != 2 or arr.shape[0] <= n2 or n1 < 1 or n2 <= n1:
+        return float("nan")
+    if arr.shape[0] > max_points:
+        rng = np.random.default_rng(seed)
+        idx = rng.choice(arr.shape[0], size=max_points, replace=False)
+        arr = arr[idx]
+
+    sq = np.sum(arr ** 2, axis=1, keepdims=True)
+    d2 = np.maximum(sq + sq.T - 2.0 * (arr @ arr.T), 0.0)
+    d_sorted = np.sort(np.sqrt(d2), axis=1)
+    r1 = np.maximum(d_sorted[:, n1], 1e-12)
+    r2 = np.maximum(d_sorted[:, n2], 1e-12)
+    mu = r2 / r1
+    mu = mu[np.isfinite(mu) & (mu > 1.0 + 1e-9)]
+    if len(mu) < 4:
+        return float("nan")
+    if n1 == 1 and n2 == 2:
+        return float(len(mu) / np.sum(np.log(mu)))
+
+    ds = np.linspace(0.5, 150.0, 1500)
+    log_mu = np.log(mu)[:, None]
+    k = n2 - n1
+    ll = np.sum(
+        np.log(ds)[None, :]
+        + (k - 1) * np.log(np.maximum(1.0 - np.exp(-log_mu * ds[None, :]), 1e-15))
+        - n1 * log_mu * ds[None, :],
+        axis=0,
+    )
+    return float(ds[int(np.argmax(ll))])
+
+
+def calibrate_multi_metric_cusum_fwer(
+    n_metrics: int = 6,
+    n_steps: int = 16,
+    k: float = 0.5,
+    target_fwer: float = 0.05,
+    n_mc: int = 30000,
+    shift_sigma: float = 1.5,
+    shift_steps: int = 4,
+    seed: int = 42,
+) -> Dict[str, float]:
+    """
+    @brief Monte Carlo FWER calibration for joint multi-metric intra-generation CUSUM thresholds.
+    @param n_metrics [IN] Number of simultaneously monitored telemetry channels.
+    @param n_steps [IN] Horizon of intra-generation probe snapshots (e.g., 16 = 4 gens x 4/gen).
+    @param k [IN] CUSUM reference slack parameter.
+    @param target_fwer [IN] Desired family-wise false-positive error rate across the full horizon.
+    @invariant Deterministic for fixed `seed`; also reports detection power under `shift_sigma`.
+    """
+    rng = np.random.default_rng(seed)
+    z = rng.standard_normal((n_mc, n_metrics, n_steps))
+    s_acc = np.zeros((n_mc, n_metrics), dtype=np.float64)
+    max_s = np.zeros(n_mc, dtype=np.float64)
+    for t in range(n_steps):
+        s_acc = np.maximum(0.0, s_acc + z[:, :, t] - k)
+        max_s = np.maximum(max_s, s_acc.max(axis=1))
+    h_cal = float(np.quantile(max_s, 1.0 - target_fwer))
+
+    z_alt = rng.standard_normal((n_mc, n_metrics, shift_steps))
+    z_alt[:, 0, :] += shift_sigma
+    s_alt = np.zeros((n_mc, n_metrics), dtype=np.float64)
+    alarm = np.zeros(n_mc, dtype=bool)
+    for t in range(shift_steps):
+        s_alt = np.maximum(0.0, s_alt + z_alt[:, :, t] - k)
+        alarm |= s_alt.max(axis=1) > h_cal
+    return {
+        "n_metrics": float(n_metrics),
+        "n_steps": float(n_steps),
+        "k": float(k),
+        "target_fwer": float(target_fwer),
+        "h_calibrated": h_cal,
+        "tpr_shift_window": float(alarm.mean()),
+    }
+
+
+def audit_lora_checkpoint_qni(
+    adapter_dir: str | Path,
+    m_plane: int = 2,
+    r_band: float = 0.25,
+) -> Dict[str, Any]:
+    """
+    @brief Read-only QNI geometric audit of real LoRA checkpoint factor directions (lora_A rows & lora_B cols).
+    @param adapter_dir [IN] Directory containing adapter_model.safetensors / adapter_config.json.
+    @param m_plane [IN] Principal subspace dimension m for cone-collapse measurement.
+    @param r_band [IN] Sphere distance band radius r around W_m.
+    @invariant Zero mutation to checkpoint files; aggregates global + per-module QNI statistics.
+    """
+    pairs, scaling, cfg = load_lora_adapter_pairs(adapter_dir)
+    a_rows_qni: List[Tuple[int, str, QNIDiagnostics]] = []
+    b_cols_qni: List[Tuple[int, str, QNIDiagnostics]] = []
+    pooled_a_by_dim: Dict[int, List[np.ndarray]] = {}
+    for prefix, (a, b) in pairs.items():
+        layer_idx, group = _parse_lora_module_meta(prefix)
+        a_np = a.detach().to(device="cpu", dtype=torch.float64).numpy()
+        b_np = b.detach().to(device="cpu", dtype=torch.float64).numpy().T
+        a_rows_qni.append((layer_idx, group, compute_qni_diagnostics(a_np, m_plane=m_plane, r_band=r_band)))
+        b_cols_qni.append((layer_idx, group, compute_qni_diagnostics(b_np, m_plane=m_plane, r_band=r_band)))
+        pooled_a_by_dim.setdefault(int(a_np.shape[1]), []).append(a_np)
+
+    def _summ(items: List[Tuple[int, str, QNIDiagnostics]]) -> Dict[str, float]:
+        if not items:
+            return {"count": 0.0}
+        er = np.array([q.effective_rank_vendi for _, _, q in items], dtype=np.float64)
+        nr = np.array([q.numerical_rank for _, _, q in items], dtype=np.float64)
+        tm = np.array([q.top_m_energy_fraction for _, _, q in items], dtype=np.float64)
+        sm = np.array([q.subspace_mass_sigma_wm_r for _, _, q in items], dtype=np.float64)
+        return {
+            "count": float(len(items)),
+            "numerical_rank_mean": round(float(nr.mean()), 4),
+            "effective_rank_mean": round(float(er.mean()), 4),
+            "top_m_energy_mean": round(float(tm.mean()), 4),
+            "top_m_energy_max": round(float(tm.max()), 4),
+            "sigma_wm_r_mean": round(float(sm.mean()), 4),
+            "sigma_wm_r_max": round(float(sm.max()), 4),
+        }
+
+    dom_dim = max(pooled_a_by_dim.keys(), key=lambda d: sum(x.shape[0] for x in pooled_a_by_dim[d]))
+    pooled_a_mat = np.concatenate(pooled_a_by_dim[dom_dim], axis=0)
+    pooled_qni = compute_qni_diagnostics(pooled_a_mat, m_plane=m_plane, r_band=r_band)
+
+    return {
+        "adapter_dir": str(adapter_dir),
+        "r": int(cfg.get("r", 0)),
+        "scaling": float(scaling),
+        "m_plane": int(m_plane),
+        "r_band": float(r_band),
+        "lora_A_per_module": _summ(a_rows_qni),
+        "lora_B_per_module": _summ(b_cols_qni),
+        "pooled_lora_A_dominant_dim": {
+            "ambient_dim": int(dom_dim),
+            "num_vectors": pooled_qni.num_vectors,
+            "numerical_rank": pooled_qni.numerical_rank,
+            "effective_rank_vendi": round(pooled_qni.effective_rank_vendi, 4),
+            "top_m_energy_fraction": round(pooled_qni.top_m_energy_fraction, 4),
+            "subspace_mass_sigma_wm_r": round(pooled_qni.subspace_mass_sigma_wm_r, 4),
+        },
+    }
+
+
+def run_local_gate2a_unit_test() -> Dict[str, Any]:
+    """
+    @brief Deterministic CPU self-test for Gate 2A V4.2 QNI cone diagnostics, TwoNN/GRIDE ID, and FWER CUSUM.
+    @invariant Verifies QNI flags full-rank cone collapse, GRIDE recovers 10D manifold, and FWER calibration converges.
+    """
+    rng = np.random.default_rng(2026)
+    b_raw = np.zeros((1000, 64), dtype=np.float64)
+    b_raw[:850, :2] = rng.standard_normal((850, 2))
+    b_raw[:850, 2:] = 0.05 * rng.standard_normal((850, 62))
+    b_raw[850:, :] = rng.standard_normal((150, 64))
+    qni_cone = compute_qni_diagnostics(b_raw, m_plane=2, r_band=0.25)
+    assert qni_cone.numerical_rank == 64
+    assert qni_cone.top_m_energy_fraction > 0.65
+    assert qni_cone.subspace_mass_sigma_wm_r > 0.20
+
+    q16, _ = np.linalg.qr(rng.standard_normal((64, 16)))
+    u16 = rng.standard_normal((1000, 16)) @ q16.T
+    qni_iso = compute_qni_diagnostics(u16, m_plane=2, r_band=0.25)
+    assert qni_iso.subspace_mass_sigma_wm_r < 0.02
+    assert qni_iso.effective_rank_vendi > 14.5
+
+    z10 = rng.standard_normal((400, 10))
+    q10, _ = np.linalg.qr(rng.standard_normal((64, 10)))
+    x64 = z10 @ q10.T
+    id_twonn = estimate_gride_id(x64, n1=1, n2=2)
+    id_gride = estimate_gride_id(x64, n1=2, n2=4)
+    assert 7.0 <= id_twonn <= 13.0 and 7.0 <= id_gride <= 13.0
+
+    cusum_cal = calibrate_multi_metric_cusum_fwer(n_metrics=6, n_steps=16, k=0.5, target_fwer=0.05, n_mc=20000, seed=42)
+    assert 4.5 <= cusum_cal["h_calibrated"] <= 6.2
+
+    return {
+        "qni_cone": qni_cone.__dict__,
+        "qni_iso16": qni_iso.__dict__,
+        "twonn_10d": round(id_twonn, 3),
+        "gride_2_4_10d": round(id_gride, 3),
+        "cusum_fwer": cusum_cal,
+    }
+
+
+if __name__ == "__main__":
+    out = run_local_gate2a_unit_test()
+    print(
+        f"[Gate 2A V4.2 Unit Test PASS] cone_rank={out['qni_cone']['numerical_rank']} "
+        f"erank={out['qni_cone']['effective_rank_vendi']:.2f} "
+        f"sigma_W2={out['qni_cone']['subspace_mass_sigma_wm_r']:.3f} (iso={out['qni_iso16']['subspace_mass_sigma_wm_r']:.3f}) | "
+        f"TwoNN(10D)={out['twonn_10d']:.2f} GRIDE(2,4)={out['gride_2_4_10d']:.2f} | "
+        f"FWER_h={out['cusum_fwer']['h_calibrated']:.3f}"
+    )
+

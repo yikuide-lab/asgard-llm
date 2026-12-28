@@ -29,8 +29,9 @@ SELF_CHECKS: List[Tuple[str, List[str], int]] = [
     ("Gate 0: MVK Sandbox & Anti-Leakage", [sys.executable, "mvk_gate1/mvk_self_boost.py", "--self-check"], 60),
     ("Gate 0: E2E 6-Stage State Machine", [sys.executable, "src/asgard_e2e_test.py"], 90),
     ("Gate 0/2B: ChunkedVIB Gradient Exactness", [sys.executable, "src/asgard_vib_chunked.py"], 90),
-    ("Gate 2B: Soft Null-Space & Q-INT4 Anti-Resurrection", [sys.executable, "src/asgard_purify_2b.py"], 90),
-    ("Gate 2C: Foraging, CFT, PoisonedFL & SHA-256 Lineage", [sys.executable, "src/asgard_digest_2c.py"], 90),
+    ("Gate 2A V4.2: QNI Cone, TwoNN/GRIDE & FWER CUSUM", [sys.executable, "src/asgard_telemetry_2a.py"], 90),
+    ("Gate 2B: Soft Null-Space & Dual-Rot Q-INT4 Anti-Resurrection", [sys.executable, "src/asgard_purify_2b.py"], 90),
+    ("Gate 2C: Foraging, CFT, PoisonedFL, GAP & SHA-256 Lineage", [sys.executable, "src/asgard_digest_2c.py"], 90),
     (
         "Gate 2D: B2 Cholesky-Clipped Consolidation",
         [
@@ -45,6 +46,7 @@ SELF_CHECKS: List[Tuple[str, List[str], int]] = [
     ("Pillar 3 L3-V2: Execution-Oracle AZR & Anti-Contam", [sys.executable, "src/asgard_azr_forage_p3.py"], 90),
     ("Gate 2E: Symbolic Math-AZR & GSM8K Grader", [sys.executable, "src/asgard_math_azr.py"], 90),
     ("Gate 2F: Zero-Data Symbolic Logic-AZR & B1-ZeroLag Router", [sys.executable, "src/asgard_logic_azr.py"], 90),
+    ("Gate 3 V4.2: Qwen3.8-27B QLoRA & DeltaNet S_t FP32 Sentinel", [sys.executable, "src/asgard_qwen38_qlora.py"], 90),
     ("Gate 4: Zero-PEFT Endosymbiotic Runtime & O(1) Switch", [sys.executable, "src/asgard_runtime.py"], 90),
     ("Gate 4: OpenAI HTTP Server Multi-Turn & Protocol Smoke", [sys.executable, "scripts/asgard_serve.py", "--self-test"], 60),
     ("Gate J0: EppsPulleySIGReg, OutlierWhitened & Zero-PEFT LoRA", [sys.executable, "src/asgard_jepa_j0.py"], 90),
@@ -73,6 +75,7 @@ EMPIRICAL_ARTIFACTS: List[str] = [
     "runs/gate3/gate3_olmo31_32b_results.json",
     "runs/gate4_local_runtime/gate4_local_runtime_results.json",
     "runs/gate4_local_runtime/gate4_v41_local_bench_results.json",
+    "runs/gate4_local_runtime/gate4_v42_geometry_security_results.json",
     "runs/gate_j0_falsification/gate_j0_falsification_results.json",
     "runs/gate_j0_falsification/gate_j0b15_collapse_audit_results.json",
     "runs/gate_j1_blind/gate_j1_blind_results.json",

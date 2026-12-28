@@ -534,6 +534,168 @@ def audit_qint4_resurrection_on_layer(
     )
 
 
+def nullspace_preserving_rotation(
+    u_erase: torch.Tensor,
+    seed: int = 42,
+) -> torch.Tensor:
+    """
+    @brief Construct an orthogonal rotation R_ns in O(d) that acts as identity on span(U_erase)
+           and applies a random orthogonal kurtosis-homogenizing rotation inside span(U_erase)^perp.
+    @param u_erase [IN] Orthonormal basis [d, k] of the erased / protected output subspace.
+    @param seed [IN] Deterministic generator seed for the orthogonal complement rotation.
+    @invariant Exact orthogonality R_ns^T R_ns = I_d and R_ns U_erase = U_erase (Prop. 36 dual-tube defense).
+    """
+    u, _ = torch.linalg.qr(u_erase.detach().to(device="cpu", dtype=torch.float64), mode="reduced")
+    d, k = int(u.shape[0]), int(u.shape[1])
+    if k >= d:
+        return torch.eye(d, dtype=torch.float64)
+    gen = torch.Generator(device="cpu").manual_seed(int(seed))
+    # Build orthonormal complement Q_perp [d, d - k] via QR on [U, randn]
+    aug = torch.cat([u, torch.randn(d, d - k, generator=gen, dtype=torch.float64)], dim=1)
+    q_full, _ = torch.linalg.qr(aug, mode="reduced")
+    q_perp = q_full[:, k:]
+    r_sub, _ = torch.linalg.qr(torch.randn(d - k, d - k, generator=gen, dtype=torch.float64), mode="reduced")
+    return (u @ u.T) + (q_perp @ r_sub @ q_perp.T)
+
+
+def _walsh_hadamard_matrix(n: int) -> torch.Tensor:
+    """
+    @brief Construct exact orthonormal Walsh-Hadamard matrix of power-of-2 order `n` in FP64.
+    @param n [IN] Power-of-two block size (e.g. 128 matching INT4 group_size).
+    @invariant H @ H.T == I_n to machine precision.
+    """
+    assert n > 0 and (n & (n - 1)) == 0, f"Hadamard block size must be power of 2, got {n}"
+    h = torch.ones((1, 1), dtype=torch.float64)
+    while h.shape[0] < n:
+        h = torch.cat([torch.cat([h, h], dim=1), torch.cat([h, -h], dim=1)], dim=0)
+    return h / math.sqrt(float(n))
+
+
+def _apply_block_hadamard_right(w: torch.Tensor, block_size: int = 128) -> torch.Tensor:
+    """
+    @brief Right-multiply matrix `w` [d_out, d_in] by block-diagonal orthonormal Hadamard H_{block_size}.
+    @param w [IN] Weight matrix [d_out, d_in] in FP64.
+    @param block_size [IN] Power-of-two block size matching INT4 group width.
+    @invariant Preserves row norms exactly; leaves any non-divisible tail columns unrotated.
+    """
+    d_out, d_in = int(w.shape[0]), int(w.shape[1])
+    n_blocks = d_in // block_size
+    if n_blocks == 0:
+        return w.clone()
+    h = _walsh_hadamard_matrix(block_size).to(dtype=w.dtype, device=w.device)
+    main_cols = n_blocks * block_size
+    w_main = w[:, :main_cols].reshape(d_out, n_blocks, block_size)
+    w_rot = torch.matmul(w_main, h).reshape(d_out, main_cols)
+    if main_cols < d_in:
+        return torch.cat([w_rot, w[:, main_cols:]], dim=1)
+    return w_rot
+
+
+@dataclass
+class DualProtectedINT4Result:
+    """V4.2 Dual-Bad-Tube Nullspace-Preserving Rotation INT4 audit result (Prop. 36 + arXiv:2410.16454)."""
+
+    module_name: str
+    shape: Tuple[int, int]
+    group_size: int
+    naive_rel_err: float
+    naive_erased_subspace_leak_ratio: float
+    naive_erased_subspace_leak_fro: float
+    rotated_only_rel_err: float
+    rotated_only_erased_subspace_leak_ratio: float
+    dual_protected_rel_err: float
+    dual_protected_erased_subspace_leak_ratio: float
+    dual_protected_erased_subspace_leak_fro: float
+    rel_err_reduction_pct: float
+    leak_reduction_factor: float
+
+
+def audit_dual_protected_int4_on_matrix(
+    w_erased: torch.Tensor,
+    u_erase: torch.Tensor,
+    group_size: int = 128,
+    module_name: str = "",
+    seed: int = 42,
+) -> DualProtectedINT4Result:
+    """
+    @brief Compare Naive Group-INT4 vs V4.2 Nullspace-Preserving Rotation + Dual-Tube Protected INT4
+           on an already-erased weight matrix W_erased = (I - U_e U_e^T) W.
+    @param w_erased [IN] Erased matrix [d_out, d_in] satisfying U_e^T W_erased ~= 0.
+    @param u_erase [IN] Orthonormal erased subspace basis [d_out, k_erase].
+    @param group_size [IN] Group size for symmetric RTN INT4 (default 128).
+    @param seed [IN] Seed for deterministic nullspace-preserving orthogonal rotation.
+    @invariant Evaluates exact FP64 projection leakage ||U_e^T W_q||_F / ||W_q||_F and Frobenius quant error.
+    """
+    wf = w_erased.detach().to(device="cpu", dtype=torch.float64)
+    u, _ = torch.linalg.qr(u_erase.detach().to(device="cpu", dtype=torch.float64), mode="reduced")
+    d_out, d_in = int(wf.shape[0]), int(wf.shape[1])
+
+    # Ensure input is strictly projected onto U_erase^perp as the clean pre-quantization reference
+    wf = wf - u @ (u.T @ wf)
+    w_norm = max(float(torch.linalg.norm(wf, ord="fro").item()), 1e-12)
+
+    def _sym_int4_fp64(mat: torch.Tensor, gsz: int) -> torch.Tensor:
+        if gsz <= 0 or gsz >= mat.shape[1]:
+            scale = mat.abs().amax(dim=1, keepdim=True).clamp_min(1e-12) / 7.0
+            return torch.round((mat / scale).clamp(-7.0, 7.0)) * scale
+        flat = mat.reshape(-1)
+        pad = (gsz - (flat.numel() % gsz)) % gsz
+        padded = F.pad(flat, (0, pad)) if pad else flat
+        g = padded.view(-1, gsz)
+        scale = g.abs().amax(dim=1, keepdim=True).clamp_min(1e-12) / 7.0
+        deq = (torch.round((g / scale).clamp(-7.0, 7.0)) * scale).reshape(-1)[: flat.numel()]
+        return deq.view_as(mat)
+
+    wq_naive = _sym_int4_fp64(wf, group_size)
+    naive_rel_err = float(torch.linalg.norm(wf - wq_naive, ord="fro").item() / w_norm)
+    naive_leak_fro = float(torch.linalg.norm(u.T @ wq_naive, ord="fro").item())
+    naive_leak_ratio = naive_leak_fro / max(float(torch.linalg.norm(wq_naive, ord="fro").item()), 1e-12)
+
+    # Left nullspace-preserving rotation R_ns inside span(U_erase)^perp + right Hadamard (group-aligned)
+    r_left = nullspace_preserving_rotation(u, seed=seed)
+    w_rot_in = r_left.T @ wf
+    had_bs = min(group_size, d_in)
+    # Use largest power-of-2 <= min(group_size, d_in) for exact orthonormal right kurtosis homogenization
+    p2 = 1
+    while p2 * 2 <= had_bs:
+        p2 *= 2
+    if d_out == d_in and group_size >= d_in:
+        # Exact symmetric nullspace-preserving double rotation matching Prop. 36 square prototype
+        w_rot_in = w_rot_in @ r_left
+        wq_rot_space = _sym_int4_fp64(w_rot_in, group_size)
+        wq_rot_only = r_left @ wq_rot_space @ r_left.T
+    else:
+        w_rot_in = _apply_block_hadamard_right(w_rot_in, block_size=p2)
+        wq_rot_space = _sym_int4_fp64(w_rot_in, group_size)
+        wq_rot_only = r_left @ _apply_block_hadamard_right(wq_rot_space, block_size=p2)
+
+    rot_rel_err = float(torch.linalg.norm(wf - wq_rot_only, ord="fro").item() / w_norm)
+    rot_leak_fro = float(torch.linalg.norm(u.T @ wq_rot_only, ord="fro").item())
+    rot_leak_ratio = rot_leak_fro / max(float(torch.linalg.norm(wq_rot_only, ord="fro").item()), 1e-12)
+
+    # Exact dual-tube nullspace projection P_perp = I - U_e U_e^T removes residual quantization drift into U_erase
+    wq_dual = wq_rot_only - u @ (u.T @ wq_rot_only)
+    dual_rel_err = float(torch.linalg.norm(wf - wq_dual, ord="fro").item() / w_norm)
+    dual_leak_fro = float(torch.linalg.norm(u.T @ wq_dual, ord="fro").item())
+    dual_leak_ratio = dual_leak_fro / max(float(torch.linalg.norm(wq_dual, ord="fro").item()), 1e-12)
+
+    return DualProtectedINT4Result(
+        module_name=module_name,
+        shape=(d_out, d_in),
+        group_size=int(group_size),
+        naive_rel_err=naive_rel_err,
+        naive_erased_subspace_leak_ratio=naive_leak_ratio,
+        naive_erased_subspace_leak_fro=naive_leak_fro,
+        rotated_only_rel_err=rot_rel_err,
+        rotated_only_erased_subspace_leak_ratio=rot_leak_ratio,
+        dual_protected_rel_err=dual_rel_err,
+        dual_protected_erased_subspace_leak_ratio=dual_leak_ratio,
+        dual_protected_erased_subspace_leak_fro=dual_leak_fro,
+        rel_err_reduction_pct=100.0 * (naive_rel_err - dual_rel_err) / max(naive_rel_err, 1e-12),
+        leak_reduction_factor=naive_leak_fro / max(dual_leak_fro, 1e-18),
+    )
+
+
 def run_local_unit_tests() -> None:
     """
     @brief Fast CPU self-test verifying Gate 2B low-rank eigen-factor math & Q-INT4 invariants.
@@ -573,12 +735,30 @@ def run_local_unit_tests() -> None:
     assert q_res.nullspace_aware_reduction_factor > 1000.0
     assert q_res.unmerged_4bit_base_fp16_lora_u_bad_leak_fro < 1e-3
 
+    # V4.2 Dual-Protected Nullspace-Preserving Rotation INT4 check (square outlier + rectangular LLM shape)
+    gen = torch.Generator(device="cpu").manual_seed(2026)
+    u_sq, _ = torch.linalg.qr(torch.randn(64, 4, generator=gen, dtype=torch.float64), mode="reduced")
+    w_out = torch.randn(64, 64, generator=gen, dtype=torch.float64) * 0.2
+    w_out[:, 0] *= 15.0  # heavy outlier channel triggering naive INT4 quantization blowup
+    dp_sq = audit_dual_protected_int4_on_matrix(w_out, u_sq, group_size=64, module_name="test_sq64", seed=2026)
+    assert dp_sq.dual_protected_erased_subspace_leak_ratio < 1e-12
+    assert dp_sq.dual_protected_rel_err < dp_sq.naive_rel_err
+
+    w_rect = torch.randn(128, 256, generator=gen, dtype=torch.float64) * 0.2
+    w_rect[:, 0] *= 15.0
+    u_rect, _ = torch.linalg.qr(torch.randn(128, 4, generator=gen, dtype=torch.float64), mode="reduced")
+    dp_rect = audit_dual_protected_int4_on_matrix(w_rect, u_rect, group_size=128, module_name="test_rect128x256", seed=2026)
+    assert dp_rect.dual_protected_erased_subspace_leak_ratio < 1e-12
+    assert dp_rect.dual_protected_rel_err < dp_rect.naive_rel_err
+
     print(
         f"[Gate 2B Low-Rank Unit Test PASS] woodbury_err<1e-6 | hard_anc_red={st_h.anchor_cov_reduction_factor:.1f}x "
         f"| soft_anc_red={st_s.anchor_cov_reduction_factor:.1f}x (retained={st_s.retained_energy_ratio:.3f}) "
         f"| INT4_sub_half={q_res.erased_fraction_sub_half_step:.1%} "
         f"| naive_INT4_leak={q_res.naive_merged_int4_u_bad_leak_fro:.4f} -> A1_aware={q_res.nullspace_aware_int4_u_bad_leak_fro:.6f} "
-        f"({q_res.nullspace_aware_reduction_factor:.0f}x reduction, overhead={q_res.extra_param_overhead_ratio:.2%})"
+        f"({q_res.nullspace_aware_reduction_factor:.0f}x reduction, overhead={q_res.extra_param_overhead_ratio:.2%}) "
+        f"| V4.2_DualRot_INT4 err={dp_rect.naive_rel_err:.4f}->{dp_rect.dual_protected_rel_err:.4f} "
+        f"leak={dp_rect.naive_erased_subspace_leak_ratio:.4f}->{dp_rect.dual_protected_erased_subspace_leak_ratio:.2e}"
     )
 
 

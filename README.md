@@ -1,10 +1,10 @@
-# Asgard-LLM V4.1: Endosymbiotic Continual Self-Evolution & First-Principles JEPA Suite
+# Asgard-LLM V4.2: Endosymbiotic Continual Self-Evolution, First-Principles JEPA & Geometric Security Suite
 
 <p align="center">
   <img src="docs/asgard_llm_v3_poster.png" alt="Asgard-LLM V3/V4 Overview Poster (MITNC-1.1)" width="640">
 </p>
 
-**Asgard-LLM V4.1** implements and empirically validates the **frozen-base + endosymbiotic continual-learning** paradigm across 3 core capabilities (**Active Foraging**, **Multi-Modal Digestion / Immunity / Sleep Consolidation**, and **Autonomous Meta-Evolution**) — spanning `Gate 0–2F`, `Pillar 3 (L1-V2 / L3-V1 / L3-V2)`, **`Gate 3 (7.3B + 27.36B + 32.23B ALL PASS)`**, **`Gate 4 (Zero-PEFT RTX 4060 Local Runtime, Whitened-L7 Router & Best-of-N Self-Audit)`**, and **`Gate J0–J4 (First-Principles Asgard-JEPA Representation & Real 27B Multi-Modal VL-JEPA Integration)`**.
+**Asgard-LLM V4.2** implements and empirically validates the **frozen-base + endosymbiotic continual-learning** paradigm across 3 core capabilities (**Active Foraging**, **Multi-Modal Digestion / Immunity / Sleep Consolidation**, and **Autonomous Meta-Evolution**) — spanning `Gate 0–2F`, `Pillar 3 (L1-V2 / L3-V1 / L3-V2)`, **`Gate 3 (7.3B + 27.36B + 32.23B ALL PASS)`**, **`Gate 4 (Zero-PEFT RTX 4060 Local Runtime, Whitened-L7 Router, Best-of-N Self-Audit, 27B VL-JEPA Monitor & V4.2 Geometric/Security Hardening)`**, and **`Gate J0–J4 (First-Principles Asgard-JEPA Representation & Real 27B Multi-Modal VL-JEPA Integration)`**.
 
 - **Master Scorecard**: [ASGARD_V3_RESEARCH_SUMMARY.md](ASGARD_V3_RESEARCH_SUMMARY.md)
 - **Publication-Grade Technical Whitepaper**: [docs/ASGARD_LLM_V3_WHITEPAPER.md](docs/ASGARD_LLM_V3_WHITEPAPER.md)
@@ -15,7 +15,7 @@
 
 ## Quick Verification (Local, Zero Cloud Cost)
 
-Run the unified verification suite (syntax check across all 42+ Python files, **18 deterministic self-checks** across Gates 0–4 & J0–J4, and SHA-256 + JSON validation of all **21 empirical hardware result files**):
+Run the unified verification suite (syntax check across all 41+ Python files, **20 deterministic self-checks** across Gates 0–4 & J0–J4, and SHA-256 + JSON validation of all **23 empirical hardware result files**):
 
 ```bash
 python3 scripts/verify_asgard_v3.py --write-manifest
@@ -37,7 +37,7 @@ python3 scripts/verify_asgard_v3.py --write-manifest
 | **Gate 2E** | Colab T4 (`4494s`) | Symbolic Math-AZR + **Tri-Domain B2 `r=24`** (`721` blind tasks): **`HE@1=0.6799 (+3.51pp*, beats BOTH parents!)`**, **`GSM8K@1=0.6425 (+6.25pp*, 100% Math match!)`**, `FwdKL=0.00050 (10.9× lower)` | [gate2e_crossdomain_report.md](runs/gate2e_crossdomain/gate2e_crossdomain_report.md) |
 | **Gate 2F** | Colab T4 (`9027s`) | **Quad-Domain (`901` blind tasks + `36` anchors)**: Zero-data Logic-AZR `BBH +4.27pp*`; 3-stage seq crashed `HE -7.32pp`; **`B1-ZeroLag` (`99.1%+` acc, `0` lag) hit Pareto-best `Macro4=0.6446 (+4.73pp)` & `AncNLLΔ=0.0000`** | [gate2f_quad_domain_report.md](runs/gate2f_quad_domain/gate2f_quad_domain_report.md) |
 | **Gate 3** | Colab T4-HM + L4 | **3/3 Scale Matrix PASS**: `Olmo-3-7B` (`7.15 GiB`), **`Qwen3.8-27B` 4/4 PASS** (`208` NF4 / `367` FP16, `KL([emb,h])=0.415 vs 13.41` `32.3×`, `13.10 GiB`, `0.53s` surgery), **`Olmo-3.1-32B` PASS** (`256` NF4 / `65` BF16, `18.78 GiB` peak on L4, `0.78s` 128-layer surgery, `99.55%` Frob) | [gate3_report.md](runs/gate3/gate3_report.md) |
-| **Gate 4** | Local RTX 4060 8 GB (`$0`) | **Zero-PEFT Production Runtime & OpenAI Server (8/8 PASS, `196/196` SHA-256)**: **`0.19 µs`** O(1) switch (`100,742×` vs PEFT), `peak=3.46–3.71 GiB`, **`OutlierWhitened-L7` `4.583 ms` (`3.31×`, `100%` acc)**; **G4-7 V4 Champion `arm_J3_2b` 3-mode Self-Audit** (`MBPP-Blind 257×8`: **`0.6751 → 0.7160 [+4.09pp*, +3.11pp* vs C_2b_frozen, p=0.037]`**, `222.6 ms/task`; `HE 164×8`: **`active 0.7256 [+6.48pp*]`**, `hybrid 0.7073*`); **G4-8 27B VL-JEPA Bridge** (`+30.64 MiB` VRAM, **`0.146–0.402 ms/frame`** CUDA, 0-param `raw_visual_mean` `0.036 ms/frame`, live `/v1/asgard/visual_step`) | [gate4_local_runtime_report.md](runs/gate4_local_runtime/gate4_local_runtime_report.md) |
+| **Gate 4** | Local RTX 4060 8 GB (`$0`) | **Zero-PEFT Production Runtime & OpenAI Server (13/13 PASS: `G4-1..G4-8` + V4.2 `G4.2-1..G4.2-5`, `196/196` SHA-256)**: **`0.18 µs`** O(1) switch (`104,756×` vs PEFT), `peak=3.46–3.71 GiB`, **`OutlierWhitened-L7` `4.593 ms` (`3.31×`, `100%` acc)**; **G4-7 V4 Champion `arm_J3_2b` 3-mode Self-Audit** (`MBPP-Blind 257×8`: **`0.6751 → 0.7160 [+4.09pp*, +3.11pp* vs C_2b_frozen, p=0.037]`**, `222.6 ms/task`; `HE 164×8`: **`active 0.7256 [+6.48pp*]`**, `hybrid 0.7073*`); **G4-8 27B VL-JEPA Bridge** (`+30.64 MiB` VRAM, **`0.146–0.402 ms/frame`** CUDA, live `/v1/asgard/visual_step`); **V4.2 `G4.2-1..G4.2-5` (`224.8s`)**: QNI+TwoNN/GRIDE+FWER-CUSUM on 8 real LoRAs & frozen L0–L27; **Dual-Bad-Tube Nullspace-Preserving Rotated INT4** (`6/6` layers err **`-2.0% to -13.0%`**, erased-subspace leak **`0.0079–0.0155 → 4.12e-17..8.72e-17`**); **Composite GAP Auditor** (`amp>=1.25`: **`6/6` 100% TPR** vs **`0/392` 0.00% FPR** on real LoRA pairs); **Balanced Multi-Domain $\Sigma_{\mathrm{mix}}$ B2** beats unweighted & single-domain on both Avg (`0.49712`) & Worst-Domain (`0.51484`, `-4.75pp` vs OOD); Gate 3 DeltaNet `recurrent_state` FP32 sentinel | [gate4_local_runtime_report.md](runs/gate4_local_runtime/gate4_local_runtime_report.md) |
 | **Gate J0** | Local RTX 4060 (`$0`) | **JEPA Falsification & Collapse Audit**: Falsified trainable `SIGReg-B1` (0-param `OutlierWhitened + L=7` wins at every depth) & falsified naive `LLM-JEPA` last-token shortcut collapse (`margin=+0.0008`); validated `Mean-Pool + SIGReg/InfoNCE` (`100%` held-out `R@1`, `AncNLLΔ<=0.000`) | [gate_j0_report.md](runs/gate_j0_falsification/gate_j0_report.md) |
 | **Gate J1** | Colab L4 (`2364s`) | **Off-Policy 2×3 Blind Eval**: `Mean-Pool InfoNCE + Gate 2B` top arm (`Blind@1=0.6469 [+1.46pp]`, `HE@1=0.6166 [+0.99pp]`, `Dev-43 R@1=95.4%`, `AncNLLΔ=+0.0003`); `SIGReg` Pass@1 NO-GO; Gate 2B lifted all arms (`+1.5–7.3pp`) | [gate_j1_report.md](runs/gate_j1_blind/gate_j1_report.md) |
 | **Gate J2** | Colab L4 (`2119s`) | **Zero-Execution Reranker Falsification**: Falsified dual-encoder cosine (`B5/B6` `AUROC 0.43–0.52`, NO-GO); verified 1-step `J2_pure_multi` in-domain (`+3.94pp*`, `len_ρ≈0`) but OOD-limited; discovered **`Frozen-Core Self-Audit` (`4/4` pools $p<0.05$ PASS, `Pool2`: `Blind 0.7121 [+7.20pp*]`, `HE 0.7317 [+12.27pp*]`)** | [gate_j2_report.md](runs/gate_j2_reranker/gate_j2_report.md) |
@@ -58,26 +58,26 @@ asgard_llm_v3/
 │   └── asgard_llm_v3_poster.png              # Project overview & empirical highlights poster
 ├── scripts/
 │   ├── asgard_serve.py                       # Gate 4 zero-dependency OpenAI HTTP server (best_of_n Self-Audit & /v1/asgard/visual_step)
-│   └── verify_asgard_v3.py                   # Unified verification & SHA-256 manifest audit (18 checks, 22 artifacts)
+│   └── verify_asgard_v3.py                   # Unified verification & SHA-256 manifest audit (20 checks, 23 artifacts)
 ├── src/                                      # Core PyTorch / PEFT / Sandbox / JEPA modules
 │   ├── asgard_e2e_test.py                    # 6-stage state-machine E2E check
 │   ├── asgard_vib_chunked.py                 # Single-pass chunked VIB readout autograd (248K vocab)
-│   ├── asgard_telemetry_2a.py                # Outlier-removed RankMe, Vendi, step CUSUM
-│   ├── asgard_purify_2b.py                   # Factorized Soft Null-Space Surgery & Q-INT4 guard
-│   ├── asgard_digest_2c.py                   # Foraging, CFT, Host-Prefix Rewrite, PoisonedFL, SHA-256 lineage
+│   ├── asgard_telemetry_2a.py                # Outlier-removed RankMe, Vendi, V4.2 QNI cone / TwoNN / GRIDE & FWER-calibrated CUSUM
+│   ├── asgard_purify_2b.py                   # Factorized Soft Null-Space Surgery & V4.2 Dual-Bad-Tube Nullspace-Preserving Rotated Q-INT4
+│   ├── asgard_digest_2c.py                   # Foraging, CFT, Host-Prefix Rewrite, PoisonedFL, V4.2 Composite GAP Auditor & SHA-256 lineage
 │   ├── asgard_epigenetic_b1.py               # B1 BOCPD + Fixed-Share Hedge epigenetic gating
-│   ├── asgard_consolidate_2d.py              # B2 Cholesky-Clipped Heterogeneous sleep consolidation
+│   ├── asgard_consolidate_2d.py              # B2 Cholesky-Clipped Heterogeneous & V4.2 Balanced Multi-Domain Σ_mix consolidation
 │   ├── asgard_meta_evolve_p3.py              # Pillar 3 L1-V2 ReST-EM meta-evolution + AST Docstring Sentinel
 │   ├── asgard_azr_forage_p3.py               # Pillar 3 L3-V1/V2 Execution-Oracle AZR + Anti-Contamination
 │   ├── asgard_math_azr.py                    # Gate 2E Symbolic solve() Math-AZR & GSM8K grader
 │   ├── asgard_logic_azr.py                   # Gate 2F Zero-Data Symbolic Logic-AZR & B1-ZeroLag Router
 │   ├── asgard_qwen38_host.py                 # Gate 3 27B/32B host, freeze invariants & verify_mtp_concat_order
-│   ├── asgard_qwen38_qlora.py                # Gate 3 selective 4-bit NF4 QLoRA loader & dense IO offload
-│   ├── asgard_runtime.py                     # Gate 4 zero-PEFT O(1) runtime, Whitened-L7 router & Self-Audit (frozen_core/active/hybrid)
+│   ├── asgard_qwen38_qlora.py                # Gate 3 selective 4-bit NF4 QLoRA loader, opt-in linear_attn ablation & DeltaNet S_t FP32 sentinel
+│   ├── asgard_runtime.py                     # Gate 4 zero-PEFT O(1) runtime, Whitened-L7 router, Self-Audit, GAP audit & Σ_mix consolidation
 │   ├── asgard_jepa_j0.py                     # Gate J0 EppsPulleySIGReg, OutlierWhitenedRouter & zero-PEFT LoRA
 │   ├── asgard_jepa_j2.py                     # Gate J2 1-step SIGReg latent verifier & paired bootstrap audit
 │   └── asgard_jepa_j4.py                     # Gate J4 27B VL-JEPA selective bridge, streaming gate & H-MTP probe
-├── mvk_gate1/                                # End-to-end cloud & local GPU benchmark runners (Gate 0 -> Gate J4)
+├── mvk_gate1/                                # End-to-end cloud & local GPU benchmark runners (Gate 0 -> Gate 4 V4.2 & Gate J4)
 └── runs/                                     # Empirical JSON metrics, SHA-256 manifest & per-gate audit reports
 ```
 

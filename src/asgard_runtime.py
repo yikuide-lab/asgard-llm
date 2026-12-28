@@ -37,7 +37,12 @@ import torch.nn as nn
 import torch.nn.functional as F
 from safetensors.torch import load_file, save_file
 
-from asgard_consolidate_2d import ConsolidatedLayerResult, consolidate_adapter_bundle
+from asgard_consolidate_2d import (
+    ConsolidatedLayerResult,
+    consolidate_adapter_bundle,
+    merge_balanced_factor_maps,
+)
+from asgard_digest_2c import audit_gap_composite_adapters
 from asgard_logic_azr import B1ZeroLagPrototypeRouter
 from asgard_purify_2b import (
     AnchorSubspaceCollector,
@@ -1036,6 +1041,89 @@ class AsgardEndosymbioticRuntime:
             return entry, stats
 
     @torch.no_grad()
+    def audit_plasmids_gap_composite(
+        self,
+        member_names: Sequence[str],
+        calibration_texts: Sequence[str],
+        member_weights: Optional[Sequence[float]] = None,
+        cross_term_ratio_threshold: float = 0.75,
+        cross_term_norm_threshold: float = 0.1,
+        max_tokens_per_bucket: int = 128,
+    ) -> Dict[str, Any]:
+        """
+        @brief Screen a set of resident plasmids for Gradient Assembly Poisoning (GAP) on live frozen-core anchor inputs.
+        @param member_names [IN] Sequence of >=2 resident plasmid names to audit prior to factor-wise merging.
+        @param calibration_texts [IN] Anchor texts passed through the dormant base core to harvest real input X_anchor.
+        @param member_weights [IN] Optional convex combination weights (default uniform 1/M).
+        @invariant Thread-safe via `_lock`; base model stays strictly dormant during anchor capture.
+        """
+        with self._lock:
+            assert len(member_names) >= 2, "Need at least 2 plasmids for GAP composite audit."
+            for m in member_names:
+                if m not in self.plasmids:
+                    raise KeyError(f"Member plasmid '{m}' not loaded.")
+
+            captured: Dict[str, List[torch.Tensor]] = {}
+            hooks = []
+            seen_buckets: set[str] = set()
+            for mod_name, proxy in self.proxies.items():
+                ckey = AnchorSubspaceCollector.canonical_input_key(mod_name)
+                if not ckey or ckey in seen_buckets:
+                    continue
+                seen_buckets.add(ckey)
+
+                def _mk(bucket_key: str):
+                    def _pre(_mod: nn.Module, inp: Tuple[Any, ...]) -> None:
+                        if not inp or not isinstance(inp[0], torch.Tensor):
+                            return
+                        x = inp[0].detach().to(device="cpu", dtype=torch.float32)
+                        x2d = x.reshape(-1, x.shape[-1])
+                        captured.setdefault(bucket_key, []).append(x2d)
+                    return _pre
+
+                hooks.append(proxy.register_forward_pre_hook(_mk(ckey)))
+
+            try:
+                dev = _safe_module_device(self.model)
+                batches = self._make_batches(calibration_texts)
+                with self.dormant_context():
+                    for enc in batches:
+                        self.model(
+                            input_ids=enc["input_ids"].to(dev),
+                            attention_mask=enc["attention_mask"].to(dev),
+                            use_cache=False,
+                        )
+            finally:
+                for h in hooks:
+                    h.remove()
+
+            anchor_by_bucket: Dict[str, torch.Tensor] = {}
+            for k, chunks in captured.items():
+                mat = torch.cat(chunks, dim=0)
+                if mat.shape[0] > max_tokens_per_bucket:
+                    mat = mat[:max_tokens_per_bucket]
+                anchor_by_bucket[k] = mat.T.contiguous()  # [d_in, n_tok]
+
+            member_bundles: List[Dict[str, Tuple[torch.Tensor, torch.Tensor]]] = []
+            for m in member_names:
+                bundle: Dict[str, Tuple[torch.Tensor, torch.Tensor]] = {}
+                for mod_name, proxy in self.proxies.items():
+                    item = proxy.get_plasmid(m)
+                    if item is not None:
+                        a_w, b_w, sc = item
+                        bundle[mod_name] = (b_w.detach().float().cpu() * sc, a_w.detach().float().cpu())
+                member_bundles.append(bundle)
+
+            return audit_gap_composite_adapters(
+                member_bundles,
+                anchor_by_bucket,
+                AnchorSubspaceCollector.canonical_input_key,
+                member_weights=member_weights,
+                cross_term_ratio_threshold=cross_term_ratio_threshold,
+                cross_term_norm_threshold=cross_term_norm_threshold,
+            )
+
+    @torch.no_grad()
     def consolidate_plasmids(
         self,
         member_names: Sequence[str],
@@ -1050,12 +1138,14 @@ class AsgardEndosymbioticRuntime:
         damping_ratio: float = 5e-2,
         eig_clip_ratio: float = 25.0,
         act_factors: Optional[Dict[str, AnchorSubspaceFactor]] = None,
+        domain_calibration_texts: Optional[Dict[str, Sequence[str]]] = None,
     ) -> Tuple[PlasmidEntry, Dict[str, Any]]:
         """
         @brief Run live Gate 2D B2 Cholesky-Clipped Heterogeneous Sleep Consolidation across vault plasmids.
         @param member_names [IN] Sequence of resident plasmid names to merge.
         @param target_name [IN] Name for the newly consolidated compact super-plasmid.
-        @param calibration_texts [IN] Sleep calibration prompts (ignored if `act_factors` provided).
+        @param calibration_texts [IN] Sleep calibration prompts (ignored if `act_factors` or `domain_calibration_texts` provided).
+        @param domain_calibration_texts [IN] Optional dict domain->prompts for V4.2 balanced multi-regime Sigma_mix whitening.
         @invariant Thread-safe via `_lock`; preserves all source plasmids intact and registers result with `scaling=1.0`.
         """
         with self._lock:
@@ -1065,7 +1155,13 @@ class AsgardEndosymbioticRuntime:
                     raise KeyError(f"Member plasmid '{m}' not loaded.")
 
             weights = list(member_weights) if member_weights is not None else [1.0 / len(member_names)] * len(member_names)
-            factors_map = act_factors if act_factors is not None else self.collect_activation_factors(calibration_texts)
+            if act_factors is not None:
+                factors_map = act_factors
+            elif domain_calibration_texts is not None and len(domain_calibration_texts) >= 2:
+                dom_maps = [self.collect_activation_factors(txts) for txts in domain_calibration_texts.values()]
+                factors_map = merge_balanced_factor_maps(dom_maps, max_components=64, normalize_trace=True)
+            else:
+                factors_map = self.collect_activation_factors(calibration_texts)
 
             # Snapshot pre-scaled (B * scaling, A) per member
             member_bundles: List[Dict[str, Tuple[torch.Tensor, torch.Tensor]]] = []
@@ -1721,11 +1817,25 @@ def _self_test() -> None:
             assert len(sc_audit) == 3 and sc_audit[1] == -1e9 and sc_audit[0] > -100.0 and sc_audit[2] > -100.0
             assert audit_ms_t >= 0.0 and rt.dispatch_state.active_plasmid == "code", f"Failed plasmid restore on {amode}!"
 
+        # 7. V4.2 Live GAP Composite Audit + Balanced Multi-Regime Sleep Consolidation
+        gap_live = rt.audit_plasmids_gap_composite(["code", "math"], ["anchor sample one", "anchor sample two"])
+        assert gap_live["audited_modules"] >= 1
+        _bal_entry, bal_sum = rt.consolidate_plasmids(
+            ["code", "math"],
+            "super_bal",
+            calibration_texts=[],
+            domain_calibration_texts={"code": ["def f(x): return x+1"], "math": ["solve 2x+3=7"]},
+            target_avg_rank=4,
+            min_rank=2,
+            max_rank=8,
+        )
+        assert bal_sum["num_modules"] >= 1
+
     print(
         f"[Gate 4-0 PASS] Zero-PEFT EpigeneticLinearProxy (max_err={max_err:.2e}), "
         f"O(1) switch ({mean_switch_us:.2f} us/switch), SHA-256 integrity ({integrity['verified_layers']} layers), "
-        f"live Gate 2B surgery ({surg_stats['median_anchor_cov_reduction']}x), live B2 consolidation, "
-        f"v1/v2 whitened early-exit router & Frozen-Core Self-Audit verified."
+        f"live Gate 2B surgery ({surg_stats['median_anchor_cov_reduction']}x), live B2 + balanced consolidation, "
+        f"v1/v2 whitened early-exit router, GAP composite audit & Frozen-Core Self-Audit verified."
     )
 
 

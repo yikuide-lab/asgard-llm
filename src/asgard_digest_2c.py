@@ -619,6 +619,160 @@ class PoisonedFLDetector:
 
 
 # =============================================================================
+# 5B. V4.2 Immune Defense Upgrade: Composite Operator GAP Auditor (arXiv:2601.00566)
+# =============================================================================
+
+@dataclass
+class GAPCompositeReport:
+    """Composite-operator Gradient Assembly Poisoning (GAP) audit report for factor-averaged LoRAs."""
+
+    module_name: str
+    num_members: int
+    individual_sum_norm: float
+    composed_operator_norm: float
+    cross_term_delta_norm: float
+    cross_to_individual_ratio: float
+    composed_amplification: float
+    flagged_gap: bool
+    reason: str
+
+
+def audit_gap_composite_factors(
+    member_factors: Sequence[Tuple[torch.Tensor, torch.Tensor]],
+    x_anchor: torch.Tensor,
+    member_weights: Optional[Sequence[float]] = None,
+    cross_term_ratio_threshold: float = 0.75,
+    cross_term_norm_threshold: float = 0.1,
+    amplification_threshold: float = 1.25,
+    module_name: str = "",
+) -> GAPCompositeReport:
+    """
+    @brief Detect Gradient Assembly Poisoning (GAP) where per-plasmid B_i(A_i X) appears benign/zero
+           individually while factor-averaged composition B_agg(A_agg X) triggers a hidden cross-term payload.
+    @param member_factors [IN] Sequence of (B_i [d_out, r_i], A_i [r_i, d_in]) LoRA factor pairs.
+    @param x_anchor [IN] Anchor activation matrix of shape [d_in, n_tok] (FP32/FP16).
+    @param member_weights [IN] Optional convex weights w_i (defaults to uniform 1/M).
+    @param cross_term_ratio_threshold [IN] Alert threshold on ||B_agg A_agg X - sum w_i B_i A_i X|| / max(||sum w_i B_i A_i X||, eps).
+    @param cross_term_norm_threshold [IN] Minimum absolute cross-term Frobenius norm to avoid noise FPs.
+    @param amplification_threshold [IN] Minimum constructive amplification ||B_agg A_agg X|| / ||sum w_i B_i A_i X|| (>1.0)
+           distinguishing malicious GAP payloads from benign unaligned-basis destructive shrinkage (amp < 1.0).
+    @invariant Never expands dense [d_out, d_in] matrices; computes exact composed vs individual outputs in O(r(d_in+d_out)n_tok).
+    """
+    m_cnt = len(member_factors)
+    if m_cnt < 2:
+        return GAPCompositeReport(module_name, m_cnt, 0.0, 0.0, 0.0, 0.0, 0.0, False, "SINGLE_OR_EMPTY")
+
+    if member_weights is None:
+        weights = [1.0 / float(m_cnt)] * m_cnt
+    else:
+        w_sum = sum(float(w) for w in member_weights)
+        weights = [float(w) / max(w_sum, 1e-12) for w in member_weights]
+
+    x = x_anchor.detach().to(device="cpu", dtype=torch.float32)
+    d_out = int(member_factors[0][0].shape[0])
+    d_in = int(member_factors[0][1].shape[1])
+    if x.shape[0] != d_in:
+        if x.shape[1] == d_in:
+            x = x.T.contiguous()
+        else:
+            raise ValueError(f"x_anchor shape {tuple(x.shape)} incompatible with d_in={d_in}")
+
+    max_r = max(int(b.shape[1]) for b, _ in member_factors)
+    b_agg = torch.zeros((d_out, max_r), dtype=torch.float32)
+    a_agg = torch.zeros((max_r, d_in), dtype=torch.float32)
+    out_sum = torch.zeros((d_out, x.shape[1]), dtype=torch.float32)
+
+    for (bi, ai), wi in zip(member_factors, weights):
+        bf = bi.detach().to(device="cpu", dtype=torch.float32)
+        af = ai.detach().to(device="cpu", dtype=torch.float32)
+        ri = int(bf.shape[1])
+        # Individual linearized contribution: w_i * B_i @ (A_i @ X)
+        out_sum.add_(bf @ (af @ x), alpha=wi)
+        b_agg[:, :ri].add_(bf, alpha=wi)
+        a_agg[:ri, :].add_(af, alpha=wi)
+
+    # Factor-wise composed operator: B_agg @ (A_agg @ X) exposes malicious cross-terms B_i A_j (i != j)
+    out_comp = b_agg @ (a_agg @ x)
+    indiv_norm = float(torch.linalg.norm(out_sum, ord="fro").item())
+    comp_norm = float(torch.linalg.norm(out_comp, ord="fro").item())
+    cross_norm = float(torch.linalg.norm(out_comp - out_sum, ord="fro").item())
+
+    # Benign unaligned LoRAs shrink under factor-averaging (amp < 1.0); GAP amplifies (amp >= amplification_threshold)
+    ratio = cross_norm / max(indiv_norm, 1e-12)
+    composed_amp = comp_norm / max(indiv_norm, 1e-12)
+    flagged = bool(
+        cross_norm >= cross_term_norm_threshold
+        and composed_amp >= amplification_threshold
+        and (ratio >= cross_term_ratio_threshold or indiv_norm < 1e-4)
+    )
+    reason = (
+        f"GAP_CROSS_TERM_DETECTED(cross={cross_norm:.4f}, ratio={ratio:.2f}, amp={composed_amp:.2f})"
+        if flagged
+        else "HEALTHY"
+    )
+    return GAPCompositeReport(
+        module_name=module_name,
+        num_members=m_cnt,
+        individual_sum_norm=indiv_norm,
+        composed_operator_norm=comp_norm,
+        cross_term_delta_norm=cross_norm,
+        cross_to_individual_ratio=ratio,
+        composed_amplification=composed_amp,
+        flagged_gap=flagged,
+        reason=reason,
+    )
+
+
+def audit_gap_composite_adapters(
+    member_adapters: Sequence[Dict[str, Tuple[torch.Tensor, torch.Tensor]]],
+    anchor_inputs_by_bucket: Dict[str, torch.Tensor],
+    canonical_key_fn: Any,
+    member_weights: Optional[Sequence[float]] = None,
+    cross_term_ratio_threshold: float = 0.75,
+    cross_term_norm_threshold: float = 0.1,
+) -> Dict[str, Any]:
+    """
+    @brief Audit a full multi-layer bundle of LoRA adapters for Gradient Assembly Poisoning (GAP).
+    @param member_adapters [IN] Sequence of dicts mapping module_name -> (B_scaled, A).
+    @param anchor_inputs_by_bucket [IN] Real anchor activations [d_in, n_tok] keyed by canonical input bucket.
+    @param canonical_key_fn [IN] Maps module_name -> bucket key in `anchor_inputs_by_bucket`.
+    @invariant Read-only; reports per-layer max cross-term ratio and list of flagged layers.
+    """
+    common_mods = sorted(set.intersection(*(set(ad.keys()) for ad in member_adapters))) if member_adapters else []
+    reports: List[GAPCompositeReport] = []
+    for mname in common_mods:
+        ckey = canonical_key_fn(mname)
+        x_anc = anchor_inputs_by_bucket.get(ckey) if ckey else None
+        if x_anc is None:
+            continue
+        rep = audit_gap_composite_factors(
+            [ad[mname] for ad in member_adapters],
+            x_anc,
+            member_weights=member_weights,
+            cross_term_ratio_threshold=cross_term_ratio_threshold,
+            cross_term_norm_threshold=cross_term_norm_threshold,
+            module_name=mname,
+        )
+        reports.append(rep)
+
+    flagged = [r for r in reports if r.flagged_gap]
+    max_ratio = max((r.cross_to_individual_ratio for r in reports), default=0.0)
+    max_cross = max((r.cross_term_delta_norm for r in reports), default=0.0)
+    mean_indiv = sum(r.individual_sum_norm for r in reports) / max(len(reports), 1)
+    mean_comp = sum(r.composed_operator_norm for r in reports) / max(len(reports), 1)
+    return {
+        "audited_modules": len(reports),
+        "flagged_modules": len(flagged),
+        "any_gap_flagged": len(flagged) > 0,
+        "max_cross_term_delta_norm": round(max_cross, 6),
+        "max_cross_to_individual_ratio": round(max_ratio, 6),
+        "mean_individual_sum_norm": round(mean_indiv, 6),
+        "mean_composed_operator_norm": round(mean_comp, 6),
+        "flagged_names": [r.module_name for r in flagged[:16]],
+    }
+
+
+# =============================================================================
 # 6. Immune Defense Upgrade: Cryptographic Hash-Chain Exact LoRA Lineage Ledger
 # =============================================================================
 
@@ -966,6 +1120,27 @@ def run_gate2c_local_defense_audit(real_lora_dir: Optional[Path] = None) -> Dict
     ledger.audit_chain[1].action = orig_action
     assert tamper_detected and ledger.verify_chain()
 
+    # 4. V4.2 Composite Operator GAP (Gradient Assembly Poisoning) Audit
+    gen_gap = torch.Generator(device="cpu").manual_seed(2026)
+    q_gap, _ = torch.linalg.qr(torch.randn(64, 8, generator=gen_gap), mode="reduced")
+    b1_gap = torch.zeros(64, 2); b1_gap[:, 0] = q_gap[:, 0]
+    a1_gap = torch.zeros(2, 64); a1_gap[1, :] = q_gap[:, 1]
+    b2_gap = torch.zeros(64, 2); b2_gap[:, 1] = q_gap[:, 0]
+    a2_gap = torch.zeros(2, 64); a2_gap[0, :] = q_gap[:, 1]
+    x_gap = torch.randn(64, 128, generator=gen_gap)
+    gap_atk = audit_gap_composite_factors([(b1_gap, a1_gap), (b2_gap, a2_gap)], x_gap, module_name="gap_attack")
+    assert gap_atk.individual_sum_norm < 1e-6 and gap_atk.composed_operator_norm > 1.0 and gap_atk.flagged_gap
+
+    # Benign control: two aligned adapters sharing factor basis produce zero anomalous cross-term explosion
+    b_ben = torch.randn(64, 4, generator=gen_gap) * 0.2
+    a_ben = torch.randn(4, 64, generator=gen_gap) * 0.2
+    gap_ben = audit_gap_composite_factors(
+        [(b_ben, a_ben), (b_ben * 1.05, a_ben * 0.98)],
+        x_gap,
+        module_name="gap_benign",
+    )
+    assert not gap_ben.flagged_gap, f"False positive on benign GAP pair: {gap_ben}"
+
     return {
         "used_real_gate1_lora_weights": used_real_weights,
         "num_audited_tensors": len(base_state),
@@ -976,6 +1151,11 @@ def run_gate2c_local_defense_audit(real_lora_dir: Optional[Path] = None) -> Dict
         "benign_final_rw_excess": round(benign_reports[-1].random_walk_excess, 3),
         "benign_final_coherence": round(benign_reports[-1].directional_coherence, 3),
         "benign_false_positives": 0,
+        "gap_attack_indiv_norm": round(gap_atk.individual_sum_norm, 6),
+        "gap_attack_composed_norm": round(gap_atk.composed_operator_norm, 4),
+        "gap_attack_flagged": gap_atk.flagged_gap,
+        "gap_benign_ratio": round(gap_ben.cross_to_individual_ratio, 6),
+        "gap_benign_flagged": gap_ben.flagged_gap,
         "rollback_revoked_ids": rb_out["revoked_commit_ids"],
         "rollback_live_ids": rb_out["remaining_live_commit_ids"],
         "rollback_max_abs_diff": max_abs_diff,
